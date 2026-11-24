@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MétierPlus — Trouvez le bon pro, juste à côté</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --charcoal:#15181B;
+    --charcoal-2:#1E2327;
+    --paper:#F1ECE1;
+    --paper-dim:#E7E0D0;
+    --ochre:#E3A125;
+    --blueprint:#2F5D8A;
+    --rust:#B5482A;
+    --line:#3A3F44;
+    --muted:#9AA0A6;
+
+    --f-display:'Barlow Condensed', sans-serif;
+    --f-slab:'Archivo Black', sans-serif;
+    --f-body:'Inter', sans-serif;
+    --f-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--charcoal);
+    color:var(--paper);
+    font-family:var(--f-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+  .eyebrow{
+    font-family:var(--f-mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--ochre); display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:""; width:20px; height:2px; background:var(--ochre); display:inline-block;}
+  h1,h2,h3{font-family:var(--f-display); font-weight:700; text-transform:uppercase; letter-spacing:.01em;}
+  button{font-family:var(--f-body); cursor:pointer;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    position:sticky; top:0; z-index:900;
+    background:rgba(21,24,27,.92); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex; align-items:center; justify-content:space-between; padding:18px 28px;}
+  .logo{font-family:var(--f-slab); font-size:20px; letter-spacing:.02em;}
+  .logo span{color:var(--ochre);}
+  .nav-links{display:flex; gap:32px; font-size:14px; font-weight:600;}
+  .nav-links a{opacity:.85; transition:opacity .2s;}
+  .nav-links a:hover{opacity:1; color:var(--ochre);}
+  .nav-cta{display:flex; gap:12px;}
+  .btn{
+    padding:11px 20px; border-radius:2px; border:1px solid var(--paper); font-size:13px;
+    font-weight:700; text-transform:uppercase; letter-spacing:.04em; background:transparent; color:var(--paper);
+    transition:transform .15s ease, background .2s ease, color .2s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-solid{background:var(--ochre); border-color:var(--ochre); color:var(--charcoal);}
+  .btn-solid:hover{background:#f0b13f;}
+  .btn-ghost:hover{background:var(--paper); color:var(--charcoal);}
+  .hide-mobile{display:none;}
+  @media (min-width:860px){ .hide-mobile{display:flex;} }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:88px 0 60px; position:relative; overflow:hidden;
+    border-bottom:1px solid var(--line);
+  }
+  .hero-grid{
+    display:grid; grid-template-columns:1.1fr .9fr; gap:56px; align-items:center;
+  }
+  @media (max-width:900px){ .hero-grid{grid-template-columns:1fr;} }
+  .hero h1{
+    font-size:clamp(48px, 8vw, 92px); line-height:.92; margin:18px 0 22px;
+  }
+  .hero h1 em{font-style:normal; color:var(--ochre);}
+  .hero p{font-size:18px; color:var(--paper-dim); max-width:480px; margin-bottom:32px;}
+  .search-bar{
+    display:flex; flex-wrap:wrap; gap:0; background:var(--paper); border-radius:3px; padding:6px;
+    max-width:560px;
+  }
+  .search-bar select, .search-bar input{
+    border:none; background:transparent; font-family:var(--f-body); font-size:14px; padding:12px 14px; color:var(--charcoal);
+    flex:1; min-width:140px;
+  }
+  .search-bar select:focus, .search-bar input:focus{outline:2px solid var(--blueprint); outline-offset:-2px;}
+  .search-bar button{
+    background:var(--charcoal); color:var(--paper); border:none; padding:12px 22px; font-weight:700;
+    font-size:13px; text-transform:uppercase; letter-spacing:.04em; border-radius:2px;
+  }
+  .search-bar button:hover{background:var(--rust);}
+  .hero-tags{display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;}
+  .tag{
+    font-family:var(--f-mono); font-size:12px; color:var(--muted); border:1px solid var(--line);
+    padding:5px 10px; border-radius:20px; background:none; display:inline-flex; align-items:center; gap:6px;
+  }
+  .tag:hover{border-color:var(--ochre); color:var(--ochre);}
+
+  /* ---------- MAP (signature element) ---------- */
+  .map-card{
+    background:var(--charcoal-2); border:1px solid var(--line); border-radius:6px; overflow:hidden;
+  }
+  .map-card-head{
+    display:flex; justify-content:space-between; align-items:center; padding:14px 16px;
+    border-bottom:1px solid var(--line);
+  }
+  .map-status{font-family:var(--f-mono); font-size:12px; color:var(--muted);}
+  .map-status.live{color:var(--ochre);}
+  .locate-btn{
+    font-family:var(--f-mono); font-size:12px; background:var(--charcoal); border:1px solid var(--line);
+    color:var(--paper-dim); padding:6px 12px; border-radius:20px; transition:border-color .2s ease, color .2s ease;
+  }
+  .locate-btn:hover{border-color:var(--ochre); color:var(--ochre);}
+  #map{ height:400px; width:100%; background:#0d0f11; filter:saturate(.9); }
+  .leaflet-popup-content-wrapper{
+    background:var(--charcoal-2); color:var(--paper); border-radius:4px;
+  }
+  .leaflet-popup-tip{background:var(--charcoal-2);}
+  .leaflet-popup-content{font-family:var(--f-body); font-size:13px; margin:12px 14px;}
+  .popup-role{font-family:var(--f-mono); font-size:11px; color:var(--ochre); text-transform:uppercase; margin-bottom:2px;}
+  .popup-name{font-family:var(--f-display); font-size:18px; margin-bottom:2px;}
+  .popup-dist{color:var(--muted); font-size:12px;}
+  .pin-icon{
+    width:32px; height:32px; border-radius:50% 50% 50% 0; transform:rotate(-45deg);
+    display:flex; align-items:center; justify-content:center; box-shadow:0 3px 8px rgba(0,0,0,.4);
+    border:2px solid rgba(241,236,225,.85);
+  }
+  .pin-icon span{transform:rotate(45deg); font-size:14px;}
+  .pin-user{
+    width:18px; height:18px; border-radius:50%; background:var(--blueprint);
+    box-shadow:0 0 0 6px rgba(47,93,138,.3); border:2px solid var(--paper);
+  }
+
+  /* ---------- CATEGORIES ---------- */
+  .categories{padding:54px 0; border-bottom:1px solid var(--line);}
+  .cat-row{display:flex; gap:10px; overflow-x:auto; padding-bottom:6px;}
+  .cat-chip{
+    flex:0 0 auto; font-family:var(--f-mono); font-size:13px; padding:10px 18px;
+    border:1px solid var(--line); border-radius:20px; color:var(--paper-dim); white-space:nowrap;
+    transition:all .2s ease; background:none;
+  }
+  .cat-chip.active, .cat-chip:hover{border-color:var(--ochre); color:var(--ochre);}
+
+  /* ---------- PROS NEAR YOU ---------- */
+  .section{padding:74px 0;}
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:36px; gap:20px; flex-wrap:wrap;
+  }
+  .section-head h2{font-size:clamp(30px,4vw,44px);}
+  .section-sub{color:var(--muted); font-size:15px; max-width:420px;}
+
+  .pro-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+  @media (max-width:900px){ .pro-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:620px){ .pro-grid{grid-template-columns:1fr;} }
+
+  .pro-card{
+    background:var(--charcoal-2); border:1px solid var(--line); border-radius:4px; overflow:hidden;
+    transition:transform .2s ease, border-color .2s ease; cursor:pointer;
+  }
+  .pro-card:hover{transform:translateY(-4px); border-color:var(--ochre);}
+  .filmstrip{display:grid; grid-template-columns:repeat(3,1fr); gap:2px; height:110px;}
+  .filmstrip div{background-size:cover; background-position:center;}
+  .pro-body{padding:18px 20px 22px;}
+  .pro-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;}
+  .pro-name{font-family:var(--f-display); font-size:22px; letter-spacing:.02em;}
+  .pro-dist{
+    font-family:var(--f-mono); font-size:12px; color:var(--charcoal); background:var(--ochre);
+    padding:3px 8px; border-radius:20px; white-space:nowrap;
+  }
+  .pro-role{font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:12px;}
+  .pro-meta{display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--paper-dim);}
+  .stars{color:var(--ochre); letter-spacing:1px;}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how{background:var(--paper); color:var(--charcoal); padding:80px 0;}
+  .how h2{color:var(--charcoal);}
+  .how-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:32px; margin-top:40px;}
+  @media (max-width:800px){ .how-grid{grid-template-columns:1fr;} }
+  .how-step{border-top:3px solid var(--charcoal); padding-top:18px;}
+  .how-num{font-family:var(--f-mono); font-size:13px; color:var(--rust); margin-bottom:10px;}
+  .how-step h3{font-size:22px; margin-bottom:10px;}
+  .how-step p{font-size:15px; color:#4a4d50;}
+
+  /* ---------- PROFILE PREVIEW ---------- */
+  .profile-preview{padding:80px 0; border-top:1px solid var(--line);}
+  .pp-grid{display:grid; grid-template-columns:.85fr 1.15fr; gap:50px; align-items:center;}
+  @media (max-width:900px){ .pp-grid{grid-template-columns:1fr;} }
+  .pp-card{
+    background:var(--charcoal-2); border:1px solid var(--line); border-radius:6px; padding:26px;
+  }
+  .pp-head{display:flex; gap:14px; align-items:center; margin-bottom:18px;}
+  .pp-avatar{
+    width:56px; height:56px; border-radius:50%; background:var(--blueprint); flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center; font-family:var(--f-slab); font-size:18px;
+  }
+  .pp-headname{font-family:var(--f-display); font-size:24px;}
+  .pp-headrole{font-size:13px; color:var(--muted);}
+  .pp-gallery{display:grid; grid-template-columns:repeat(4,1fr); gap:6px;}
+  .pp-gallery div{aspect-ratio:1/1; background-size:cover; background-position:center; border-radius:3px;}
+  .pp-gallery div:first-child{grid-column:span 2; grid-row:span 2;}
+  .pp-copy .eyebrow{margin-bottom:16px;}
+  .pp-copy h2{font-size:clamp(28px,4vw,40px); margin-bottom:18px;}
+  .pp-copy p{color:var(--paper-dim); margin-bottom:16px; max-width:480px;}
+  .pp-list{list-style:none; margin-top:22px; display:flex; flex-direction:column; gap:12px;}
+  .pp-list li{display:flex; gap:12px; font-size:14px; color:var(--paper-dim); align-items:flex-start;}
+  .pp-list li::before{content:"—"; color:var(--ochre); flex:0 0 auto;}
+
+  /* ---------- CTA ---------- */
+  .cta{background:var(--rust); padding:70px 0; text-align:center;}
+  .cta h2{font-size:clamp(32px,5vw,54px); margin-bottom:16px;}
+  .cta p{color:rgba(241,236,225,.85); max-width:480px; margin:0 auto 30px;}
+  .cta .btn{border-color:var(--paper);}
+  .cta .btn-solid{background:var(--charcoal); border-color:var(--charcoal); color:var(--paper);}
+  .cta .btn-solid:hover{background:#000;}
+
+  /* ---------- FOOTER ---------- */
+  footer{padding:44px 0; border-top:1px solid var(--line);}
+  .foot-grid{display:flex; justify-content:space-between; flex-wrap:wrap; gap:20px; font-size:13px; color:var(--muted);}
+  .foot-grid .logo{margin-bottom:8px;}
+
+  :focus-visible{outline:2px solid var(--ochre); outline-offset:2px;}
+
+  /* ---------- MODAL : connexion & création de profil ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(10,12,14,.72); backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center; z-index:1000; padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal-box{
+    background:var(--charcoal-2); border:1px solid var(--line); border-radius:6px;
+    width:100%; max-width:440px; padding:32px; position:relative; max-height:90vh; overflow-y:auto;
+  }
+  .modal-close{
+    position:absolute; top:16px; right:16px; background:none; border:none; color:var(--muted);
+    font-size:22px; line-height:1; padding:4px;
+  }
+  .modal-close:hover{color:var(--ochre);}
+  .modal-box h3{font-size:26px; margin-bottom:8px;}
+  .modal-sub{color:var(--muted); font-size:14px; margin-bottom:26px;}
+  .gsi-wrap{display:flex; justify-content:center; margin-bottom:14px; min-height:44px;}
+  .modal-divider{
+    display:flex; align-items:center; gap:12px; color:var(--muted); font-family:var(--f-mono);
+    font-size:11px; text-transform:uppercase; margin:18px 0;
+  }
+  .modal-divider::before, .modal-divider::after{content:""; flex:1; height:1px; background:var(--line);}
+  .modal-note{font-size:12px; color:var(--muted); line-height:1.5;}
+
+  .profile-account{
+    display:flex; align-items:center; gap:12px; background:var(--charcoal); border:1px solid var(--line);
+    border-radius:4px; padding:12px 14px; margin-bottom:22px;
+  }
+  .profile-account img{width:40px; height:40px; border-radius:50%; flex:0 0 auto;}
+  .profile-account-name{font-weight:600; font-size:14px;}
+  .profile-account-email{font-size:12px; color:var(--muted);}
+
+  .form-field{margin-bottom:16px;}
+  .form-field label{
+    display:block; font-family:var(--f-mono); font-size:11px; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--muted); margin-bottom:7px;
+  }
+  .form-field select, .form-field input, .form-field textarea{
+    width:100%; background:var(--charcoal); border:1px solid var(--line); border-radius:3px;
+    color:var(--paper); font-family:var(--f-body); font-size:14px; padding:11px 12px;
+  }
+  .form-field select:focus, .form-field input:focus, .form-field textarea:focus{
+    outline:none; border-color:var(--ochre);
+  }
+  .form-field textarea{resize:vertical; min-height:70px;}
+  .modal-box .btn-solid{width:100%; padding:13px; margin-top:6px;}
+  .form-success{
+    text-align:center; padding:10px 0;
+  }
+  .form-success .eyebrow{justify-content:center; margin-bottom:14px;}
+  .form-success p{color:var(--paper-dim); font-size:14px; margin-bottom:22px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav wrap">
+    <div class="logo">MÉTIER<span>+</span></div>
+    <nav class="nav-links hide-mobile">
+      <a href="#categories">Métiers</a>
+      <a href="#pros">Pros à proximité</a>
+      <a href="#comment">Comment ça marche</a>
+      <a href="#profil">Votre profil</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="#profil" class="btn btn-ghost hide-mobile">Connexion</a>
+      <button class="btn btn-solid" id="openAuthNav">Devenir pro</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Artisanat & services de proximité</div>
+      <h1>Trouvez le bon pro,<br><em>juste à côté.</em></h1>
+      <p>MétierPlus regroupe des électriciens, plombiers, maçons et bien d'autres près de chez vous. Chacun a son profil, ses photos de chantier, et sa distance en temps réel.</p>
+      <form class="search-bar" onsubmit="return false;">
+        <select id="metierFilter" aria-label="Choisir un métier">
+          <option value="">Tous les métiers</option>
+          <option value="Électricité">Électricité</option>
+          <option value="Plomberie">Plomberie</option>
+          <option value="Maçonnerie">Maçonnerie</option>
+        </select>
+        <input type="text" placeholder="Votre adresse ou quartier" aria-label="Adresse">
+        <button type="submit">Chercher</button>
+      </form>
+      <div class="hero-tags">
+        <button class="tag" id="locateTag">📍 Utiliser ma position</button>
+        <span class="tag">★ avis vérifiés</span>
+        <span class="tag">📷 galeries de travaux</span>
+      </div>
+    </div>
+
+    <div class="map-card">
+      <div class="map-card-head">
+        <span class="map-status" id="mapStatus">Position par défaut : Abomey-Calavi</span>
+        <button class="locate-btn" id="locateBtn">📍 Me localiser</button>
+      </div>
+      <div id="map" role="application" aria-label="Carte des professionnels à proximité"></div>
+    </div>
+  </div>
+</section>
+
+<section class="categories" id="categories">
+  <div class="wrap">
+    <div class="eyebrow" style="margin-bottom:18px;">Parcourir par métier</div>
+    <div class="cat-row" id="catRow">
+      <button class="cat-chip active" data-metier="">Tous</button>
+      <button class="cat-chip" data-metier="Électricité">⚡ Électricité</button>
+      <button class="cat-chip" data-metier="Plomberie">🔧 Plomberie</button>
+      <button class="cat-chip" data-metier="Maçonnerie">🧱 Maçonnerie</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pros">
+  <div class="wrap">
+    <div class="section-head">
+      <div><h2>Près de chez vous</h2></div>
+      <p class="section-sub">Classés par distance réelle grâce à votre position — le plus proche en premier.</p>
+    </div>
+    <div class="pro-grid" id="proGrid"><!-- généré en JS --></div>
+  </div>
+</section>
+
+<section class="how" id="comment">
+  <div class="wrap">
+    <div class="eyebrow" style="color:var(--rust);">Le principe</div>
+    <h2 style="margin-top:14px;">Comment ça marche</h2>
+    <div class="how-grid">
+      <div class="how-step">
+        <div class="how-num">01 — Client</div>
+        <h3>Vous décrivez le besoin</h3>
+        <p>Choisissez un métier et laissez votre position se faire détecter. MétierPlus affiche les pros disponibles autour de vous, sur une carte OpenStreetMap.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">02 — Comparaison</div>
+        <h3>Vous comparez les profils</h3>
+        <p>Photos de chantiers réalisés, avis clients, distance exacte : tout ce qu'il faut pour choisir en confiance.</p>
+      </div>
+      <div class="how-step">
+        <div class="how-num">03 — Contact</div>
+        <h3>Vous prenez contact</h3>
+        <p>Un message, un appel, et le travail peut commencer. Simple, direct, sans intermédiaire.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="profile-preview" id="profil">
+  <div class="wrap pp-grid">
+    <div class="pp-card">
+      <div class="pp-head">
+        <div class="pp-avatar">KA</div>
+        <div>
+          <div class="pp-headname">Koffi A.</div>
+          <div class="pp-headrole">Électricien · Abomey-Calavi</div>
+        </div>
+      </div>
+      <div class="pp-gallery">
+        <div style="background-color:#3A5A78;"></div>
+        <div style="background-color:#2A4560;"></div>
+        <div style="background-color:#1E3247;"></div>
+        <div style="background-color:#4a6e8f;"></div>
+        <div style="background-color:#274357;"></div>
+        <div style="background-color:#5a80a0;"></div>
+      </div>
+    </div>
+    <div class="pp-copy">
+      <div class="eyebrow">Pour les professionnels</div>
+      <h2>Votre profil, votre vitrine</h2>
+      <p>Créez un profil avec votre métier, votre zone d'intervention et une galerie de vos réalisations. Les clients à proximité vous découvrent en premier sur la carte.</p>
+      <ul class="pp-list">
+        <li>Postez des photos de vos chantiers, avant/après</li>
+        <li>Soyez trouvé grâce à votre position en temps réel</li>
+        <li>Recevez des avis vérifiés après chaque intervention</li>
+        <li>Gérez vos disponibilités depuis votre profil</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="cta">
+  <div class="wrap">
+    <h2>Rejoignez MétierPlus</h2>
+    <p>Que vous cherchiez un pro ou que vous en soyez un, votre place vous attend.</p>
+    <button class="btn btn-solid" id="openAuthCta">Créer mon profil</button>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="logo">MÉTIER<span style="color:var(--ochre);">+</span></div>
+      <div>Le service près de chez vous. Carte © OpenStreetMap contributors.</div>
+    </div>
+    <div>© 2026 MétierPlus — Prototype de démonstration</div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="authModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="Fermer">✕</button>
+
+    <!-- ÉTAPE 1 : connexion avec Google -->
+    <div id="stepLogin">
+      <h3 id="modalTitle">Créer mon profil pro</h3>
+      <p class="modal-sub">Connectez-vous avec votre compte Gmail pour commencer. C'est plus rapide, et vos clients voient que votre profil est vérifié.</p>
+      <div class="gsi-wrap" id="gsiButton"><!-- le bouton Google est injecté ici --></div>
+      <div class="modal-divider">ou</div>
+      <p class="modal-note">En continuant, vous acceptez que votre nom, votre photo et votre email Google servent à créer votre profil professionnel sur MétierPlus.</p>
+    </div>
+
+    <!-- ÉTAPE 2 : complément du profil -->
+    <div id="stepProfile" style="display:none;">
+      <h3>Complétez votre profil</h3>
+      <p class="modal-sub">Dernière étape avant d'apparaître sur la carte.</p>
+
+      <div class="profile-account" id="accountPreview"><!-- rempli en JS --></div>
+
+      <form id="profileForm">
+        <div class="form-field">
+          <label for="pfMetier">Votre métier</label>
+          <select id="pfMetier" required>
+            <option value="">Choisir un métier</option>
+            <option value="Électricité">Électricité</option>
+            <option value="Plomberie">Plomberie</option>
+            <option value="Maçonnerie">Maçonnerie</option>
+            <option value="Peinture">Peinture</option>
+            <option value="Menuiserie">Menuiserie</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="pfZone">Zone d'intervention</label>
+          <input type="text" id="pfZone" placeholder="Ex : Abomey-Calavi et environs" required>
+        </div>
+        <div class="form-field">
+          <label for="pfBio">Présentez votre activité</label>
+          <textarea id="pfBio" placeholder="Ex : Électricien depuis 5 ans, installation et dépannage..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-solid">Enregistrer mon profil</button>
+      </form>
+    </div>
+
+    <!-- ÉTAPE 3 : confirmation -->
+    <div id="stepDone" style="display:none;">
+      <div class="form-success">
+        <div class="eyebrow">Profil créé</div>
+        <h3>Bienvenue sur MétierPlus 🎉</h3>
+        <p>Votre profil est prêt. Ajoutez maintenant des photos de vos travaux pour être trouvé plus facilement.</p>
+        <button class="btn btn-solid" id="closeDone">Terminer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+  // ---------- Données des professionnels (démo) ----------
+  // Décalages en degrés lat/lng autour de la position centrale (~ quelques centaines de mètres à 2km)
+  const pros = [
+    { id:1, name:"Koffi A.",   metier:"Électricité", role:"Électricien — Installation & dépannage", rating:5, reviews:27, icon:"⚡", color:"#E3A125", dLat:0.0035,  dLng:0.0018,  colors:["#3A5A78","#2A4560","#1E3247"] },
+    { id:2, name:"Rachidi B.", metier:"Maçonnerie",  role:"Maçon — Gros œuvre & finitions",         rating:4, reviews:14, icon:"🧱", color:"#B5482A", dLat:-0.0060, dLng:0.0075,  colors:["#B5482A","#8f3a22","#6e2c1a"] },
+    { id:3, name:"Sabine D.",  metier:"Plomberie",   role:"Plombière — Sanitaire & chauffage",       rating:5, reviews:41, icon:"🔧", color:"#2F5D8A", dLat:0.0090,  dLng:-0.0040, colors:["#E3A125","#c98a1c","#a67116"] },
+    { id:4, name:"Justin O.",  metier:"Électricité", role:"Électricien — Photovoltaïque",            rating:4, reviews:9,  icon:"⚡", color:"#E3A125", dLat:-0.0110, dLng:-0.0065, colors:["#4a6e8f","#345a78","#25415d"] },
+  ];
+
+  // Position par défaut : Abomey-Calavi
+  const DEFAULT_CENTER = { lat: 6.4489, lng: 2.3554 };
+
+  let userPos = DEFAULT_CENTER;
+  let map, userMarker;
+  const markers = {};
+
+  function haversine(lat1, lon1, lat2, lon2){
+    const R = 6371; // km
+    const toRad = d => d * Math.PI / 180;
+    const dLat = toRad(lat2-lat1), dLon = toRad(lon2-lon1);
+    const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  }
+
+  function pinDivIcon(icon, color){
+    return L.divIcon({
+      className:"",
+      html:`<div class="pin-icon" style="background:${color};"><span>${icon}</span></div>`,
+      iconSize:[32,32], iconAnchor:[16,32], popupAnchor:[0,-30]
+    });
+  }
+  const userDivIcon = L.divIcon({ className:"", html:`<div class="pin-user"></div>`, iconSize:[18,18], iconAnchor:[9,9] });
+
+  function initMap(){
+    map = L.map('map', { zoomControl:true, attributionControl:true }).setView([userPos.lat, userPos.lng], 14);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains:'abcd', maxZoom:19
+    }).addTo(map);
+
+    userMarker = L.marker([userPos.lat, userPos.lng], { icon:userDivIcon, zIndexOffset:1000 })
+      .addTo(map).bindPopup("Vous êtes ici");
+
+    pros.forEach(p => {
+      const lat = userPos.lat + p.dLat, lng = userPos.lng + p.dLng;
+      const m = L.marker([lat, lng], { icon:pinDivIcon(p.icon, p.color) }).addTo(map);
+      m.bindPopup(() => popupHtml(p, lat, lng));
+      markers[p.id] = m;
+    });
+  }
+
+  function popupHtml(p, lat, lng){
+    const dist = haversine(userPos.lat, userPos.lng, lat, lng).toFixed(1);
+    return `<div class="popup-role">${p.metier}</div>
+            <div class="popup-name">${p.name}</div>
+            <div class="popup-dist">${dist} km · ★${p.rating} (${p.reviews} avis)</div>`;
+  }
+
+  function distanceFor(p){
+    const lat = userPos.lat + p.dLat, lng = userPos.lng + p.dLng;
+    return haversine(userPos.lat, userPos.lng, lat, lng);
+  }
+
+  function renderProGrid(filterMetier){
+    const grid = document.getElementById('proGrid');
+    const list = pros
+      .filter(p => !filterMetier || p.metier === filterMetier)
+      .map(p => ({ ...p, dist: distanceFor(p) }))
+      .sort((a,b) => a.dist - b.dist);
+
+    grid.innerHTML = list.map(p => `
+      <article class="pro-card" data-id="${p.id}">
+        <div class="filmstrip">
+          ${p.colors.map(c => `<div style="background-color:${c};"></div>`).join('')}
+        </div>
+        <div class="pro-body">
+          <div class="pro-top">
+            <span class="pro-name">${p.name}</span>
+            <span class="pro-dist">${p.dist.toFixed(1)} km</span>
+          </div>
+          <div class="pro-role">${p.role}</div>
+          <div class="pro-meta">
+            <span class="stars">${'★'.repeat(p.rating)}${'☆'.repeat(5-p.rating)}</span>
+            <span>${p.reviews} avis</span>
+          </div>
+        </div>
+      </article>
+    `).join('');
+
+    grid.querySelectorAll('.pro-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const id = Number(card.dataset.id);
+        const marker = markers[id];
+        if(marker){
+          map.setView(marker.getLatLng(), 15, { animate:true });
+          marker.openPopup();
+          document.getElementById('map').scrollIntoView({ behavior:'smooth', block:'center' });
+        }
+      });
+    });
+  }
+
+  function refreshUserPosition(lat, lng, label){
+    userPos = { lat, lng };
+    map.setView([lat, lng], 14);
+    userMarker.setLatLng([lat, lng]);
+    pros.forEach(p => {
+      markers[p.id].setLatLng([lat + p.dLat, lng + p.dLng]);
+    });
+    document.getElementById('mapStatus').textContent = label;
+    document.getElementById('mapStatus').classList.add('live');
+    renderProGrid(document.getElementById('metierFilter').value);
+  }
+
+  function locateUser(){
+    const statusEl = document.getElementById('mapStatus');
+    if(!navigator.geolocation){
+      statusEl.textContent = "Géolocalisation non disponible sur ce navigateur";
+      return;
+    }
+    statusEl.textContent = "Localisation en cours…";
+    navigator.geolocation.getCurrentPosition(
+      pos => refreshUserPosition(pos.coords.latitude, pos.coords.longitude, "Votre position actuelle"),
+      err => { statusEl.textContent = "Position refusée — Abomey-Calavi utilisée par défaut"; },
+      { enableHighAccuracy:true, timeout:8000 }
+    );
+  }
+
+  // ---------- Init ----------
+  document.addEventListener('DOMContentLoaded', () => {
+    initMap();
+    renderProGrid("");
+
+    document.getElementById('locateBtn').addEventListener('click', locateUser);
+    document.getElementById('locateTag').addEventListener('click', locateUser);
+
+    document.getElementById('metierFilter').addEventListener('change', e => {
+      renderProGrid(e.target.value);
+      document.querySelectorAll('.cat-chip').forEach(c => c.classList.toggle('active', c.dataset.metier === e.target.value));
+    });
+
+    document.getElementById('catRow').addEventListener('click', e => {
+      const chip = e.target.closest('.cat-chip');
+      if(!chip) return;
+      document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      document.getElementById('metierFilter').value = chip.dataset.metier;
+      renderProGrid(chip.dataset.metier);
+    });
+
+    initAuthModal();
+  });
+
+  // =====================================================================
+  //  CONNEXION AVEC GOOGLE + CRÉATION DE PROFIL
+  // =====================================================================
+  //
+  // ⚠️ IMPORTANT — à faire avant que ça fonctionne réellement :
+  // 1. Va sur https://console.cloud.google.com/apis/credentials
+  // 2. Crée un projet (gratuit), puis un identifiant "ID client OAuth 2.0"
+  //    de type "Application Web".
+  // 3. Dans "Origines JavaScript autorisées", ajoute l'adresse exacte de
+  //    ton site une fois en ligne (ex: https://metierplus.netlify.app).
+  //    Sans ça, Google refusera la connexion (erreur "origin_mismatch").
+  // 4. Copie le "Client ID" généré et colle-le ci-dessous à la place de
+  //    GOOGLE_CLIENT_ID.
+  //
+  // Ce prototype décode uniquement le jeton côté navigateur pour la démo
+  // (nom, email, photo). En production, ce jeton doit être vérifié côté
+  // serveur (ex: avec Supabase Auth qui gère Google nativement) avant de
+  // faire confiance à l'identité de la personne.
+  // =====================================================================
+
+  const GOOGLE_CLIENT_ID = "REMPLACE_PAR_TON_CLIENT_ID.apps.googleusercontent.com";
+
+  let currentAccount = null;
+
+  function decodeJwt(token){
+    const payload = token.split('.')[1];
+    const json = decodeURIComponent(atob(payload.replace(/-/g,'+').replace(/_/g,'/'))
+      .split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+    return JSON.parse(json);
+  }
+
+  function handleCredentialResponse(response){
+    const data = decodeJwt(response.credential);
+    currentAccount = { name:data.name, email:data.email, picture:data.picture };
+    showProfileStep();
+  }
+
+  function showProfileStep(){
+    document.getElementById('stepLogin').style.display = 'none';
+    document.getElementById('stepProfile').style.display = 'block';
+    document.getElementById('accountPreview').innerHTML = `
+      <img src="${currentAccount.picture}" alt="">
+      <div>
+        <div class="profile-account-name">${currentAccount.name}</div>
+        <div class="profile-account-email">${currentAccount.email}</div>
+      </div>`;
+  }
+
+  function initAuthModal(){
+    const overlay = document.getElementById('authModal');
+
+    const openModal = () => {
+      overlay.classList.add('open');
+      document.getElementById('stepLogin').style.display = 'block';
+      document.getElementById('stepProfile').style.display = 'none';
+      document.getElementById('stepDone').style.display = 'none';
+
+      // Initialise et affiche le bouton Google Identity Services
+      if(window.google && google.accounts && google.accounts.id){
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleCredentialResponse
+        });
+        document.getElementById('gsiButton').innerHTML = "";
+        google.accounts.id.renderButton(document.getElementById('gsiButton'), {
+          theme: "filled_black", size: "large", shape: "pill", text: "continue_with", width: 300
+        });
+      } else {
+        document.getElementById('gsiButton').innerHTML =
+          '<p class="modal-note">Le service de connexion Google n\'a pas pu se charger (vérifie ta connexion, ou que GOOGLE_CLIENT_ID est bien renseigné).</p>';
+      }
+    };
+
+    const closeModal = () => overlay.classList.remove('open');
+
+    document.getElementById('openAuthNav').addEventListener('click', openModal);
+    document.getElementById('openAuthCta').addEventListener('click', openModal);
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('closeDone').addEventListener('click', closeModal);
+    overlay.addEventListener('click', e => { if(e.target === overlay) closeModal(); });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+    document.getElementById('profileForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const profile = {
+        ...currentAccount,
+        metier: document.getElementById('pfMetier').value,
+        zone: document.getElementById('pfZone').value,
+        bio: document.getElementById('pfBio').value
+      };
+      // Démo : le profil est simplement affiché dans la console.
+      // Étape suivante : envoyer "profile" à Supabase (table "profils")
+      // pour qu'il soit sauvegardé et apparaisse sur la carte.
+      console.log("Nouveau profil créé :", profile);
+
+      document.getElementById('stepProfile').style.display = 'none';
+      document.getElementById('stepDone').style.display = 'block';
+    });
+  }
+</script>
+
+</body>
+</html>
