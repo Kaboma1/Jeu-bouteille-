@@ -78,6 +78,7 @@
     <button class="big out" id="lv_easy" onclick="setLevel('easy')">FACILE</button>
     <button class="big out" id="lv_mid" onclick="setLevel('mid')">INTERMÉDIAIRE</button>
     <button class="big out" id="lv_hard" onclick="setLevel('hard')">DIFFICILE</button>
+    <button class="big out" id="lv_romantic" style="grid-column:span 2" onclick="setLevel('romantic')">ROMANTIQUE 💞</button>
   </div>
   <div class="grid" style="margin-top:12px">
     <button class="big out" id="sndbtn" onclick="toggleSound()">SON</button>
@@ -115,7 +116,7 @@
 const socket = io();
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LV = {all:'Tous', easy:'Facile', mid:'Intermédiaire', hard:'Difficile', custom:'Perso'};
+const LV = {all:'Tous', easy:'Facile', mid:'Intermédiaire', hard:'Difficile', custom:'Perso', romantic:'Romantique'};
 const TY = {truth:'Vérité', dare:'Gage', none:'—'};
 
 let token = localStorage.getItem('bt');
@@ -278,7 +279,7 @@ function setLevel(l){ socket.emit('setLevel', l); }
 function toggleSound(){ sound = !sound; localStorage.setItem('snd', sound ? '1' : '0'); renderSettings(); beep(660, 120); }
 function togglePause(){ socket.emit('pause', !S.paused); }
 function renderSettings(){
-  ['all','easy','mid','hard'].forEach(l => $('lv_' + l).classList.toggle('on', S.level === l));
+  ['all','easy','mid','hard','romantic'].forEach(l => $('lv_' + l).classList.toggle('on', S.level === l));
   $('sndbtn').textContent = 'SON : ' + (sound ? 'ACTIVÉ' : 'COUPÉ');
   $('pausebtn').textContent = S.paused ? 'REPRENDRE' : 'METTRE EN PAUSE';
 }

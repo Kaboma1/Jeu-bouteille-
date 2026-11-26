@@ -55,7 +55,7 @@ const DARES = {
 const custom = { truth: [], dare: [] };
 
 const MAX_PLAYERS = 10;
-const LEVELS = ['all', 'easy', 'mid', 'hard'];
+const LEVELS = ['all', 'easy', 'mid', 'hard', 'romantic'];
 
 let players = []; // { token, pid, name, sid, online, score, challenges }
 let spinnerPid = null;
@@ -101,11 +101,16 @@ function advanceSpinner() {
   }
   spinnerPid = null;
 }
+const ROM = require('./romantic.js');
 function drawCard(type) {
   const src = type === 'truth' ? TRUTHS : DARES;
-  const lv = level === 'all' ? ['easy', 'mid', 'hard'] : [level];
   const pool = [];
-  lv.forEach(l => src[l].forEach(t => pool.push({ text: t, level: l })));
+  if (level === 'romantic') {
+    ROM[type].forEach(t => pool.push({ text: t, level: 'romantic' }));
+  } else {
+    const lv = level === 'all' ? ['easy', 'mid', 'hard'] : [level];
+    lv.forEach(l => src[l].forEach(t => pool.push({ text: t, level: l })));
+  }
   custom[type].forEach(t => pool.push({ text: t, level: 'custom' }));
   return rand(pool);
 }
