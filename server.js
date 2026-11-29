@@ -102,17 +102,11 @@ function advanceSpinner() {
   spinnerPid = null;
 }
 const ROM = require('./romantic.js');
-function drawCard(type) {
-  const src = type === 'truth' ? TRUTHS : DARES;
-  const pool = [];
-  if (level === 'romantic') {
-    ROM[type].forEach(t => pool.push({ text: t, level: 'romantic' }));
-  } else {
-    const lv = level === 'all' ? ['easy', 'mid', 'hard'] : [level];
-    lv.forEach(l => src[l].forEach(t => pool.push({ text: t, level: l })));
-  }
+const CARDS = require('./cartes.js');
+function drawCard(type, gender) {
+  const pool = CARDS[type].filter(c => c.a === 'all' || c.a === gender).map(c => ({ text: c.t, level: 'all' }));
   custom[type].forEach(t => pool.push({ text: t, level: 'custom' }));
-  return rand(pool);
+  return pool.length ? rand(pool) : { text: 'Aucune carte disponible.', level: 'custom' };
 }
 
 io.on('connection', (socket) => {
@@ -120,17 +114,19 @@ io.on('connection', (socket) => {
 
   socket.emit('state', publicState());
 
-  socket.on('join', ({ token, name } = {}) => {
+  socket.on('join', ({ token, name, gender, adult } = {}) => {
     token = String(token || '').slice(0, 64);
     name = String(name || '').trim().slice(0, 15);
-    if (!token || !name) return;
+    gender = gender === 'F' ? 'F' : (gender === 'M' ? 'M' : '');
+    if (!token || !name || !gender || adult !== true) return;
     let p = players.find(x => x.token === token);
     if (!p) {
       if (players.length >= MAX_PLAYERS) { socket.emit('full'); return; }
-      p = { token, pid: crypto.randomBytes(4).toString('hex'), name, sid: null, online: true, score: 0, challenges: [] };
+      p = { token, gender, pid: crypto.randomBytes(4).toString('hex'), name, sid: null, online: true, score: 0, challenges: [] };
       players.push(p);
     }
     p.sid = socket.id;
+    p.gender = gender;
     p.online = true;
     socket.data.token = token;
     ensureSpinner();
@@ -189,7 +185,7 @@ io.on('connection', (socket) => {
     if (!p || phase !== 'choosing' || p.pid !== targetPid) return;
     if (type !== 'truth' && type !== 'dare') return;
     const owner = byPid(turnSpinnerPid);
-    const c = drawCard(type);
+    const c = drawCard(type, p.gender);
     phase = 'idle';
     targetPid = null;
     if (!owner) {

@@ -52,6 +52,8 @@
   #mbtns button{flex:1 1 40%;padding:14px;border-radius:30px;border:0;font-weight:800;background:linear-gradient(90deg,var(--gold1),var(--gold2));color:#10301f}
   .r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #fff2;text-align:left;font-size:.95rem}
   .mini{border:0;border-radius:12px;padding:6px 12px;background:var(--main);font-weight:800;color:#10301f}
+#lv_all,#lv_easy,#lv_mid,#lv_hard,#lv_romantic{display:none}
+#settings p.sub:nth-of-type(1){display:none}
 </style>
 </head>
 <body>
@@ -60,6 +62,11 @@
   <div class="head"><div class="logo">🍾</div><h2>Jeu de la Bouteille</h2></div>
   <p class="sub">Choisis ton pseudo pour rejoindre la partie.</p>
   <input id="name" placeholder="Ton pseudo" maxlength="15">
+  <div class="grid" style="margin:8px 0">
+    <button class="big out" id="g_M" onclick="setGender('M')">👨 HOMME</button>
+    <button class="big out" id="g_F" onclick="setGender('F')">👩 FEMME</button>
+  </div>
+  <label style="display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0;color:var(--muted)"><input type="checkbox" id="adult" style="width:auto;margin:0;padding:0"> J'ai 18 ans ou plus</label>
   <button class="big gold" onclick="join()">REJOINDRE</button>
 </div>
 
@@ -116,7 +123,7 @@
 const socket = io();
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LV = {all:'Tous', easy:'Facile', mid:'Intermédiaire', hard:'Difficile', custom:'Perso', romantic:'Romantique'};
+const LV = {all:'Carte', easy:'Facile', mid:'Intermédiaire', hard:'Difficile', custom:'Perso', romantic:'Romantique'};
 const TY = {truth:'Vérité', dare:'Gage', none:'—'};
 
 let token = localStorage.getItem('bt');
@@ -148,14 +155,26 @@ function beep(f, d){
 }
 
 /* ---- connexion ---- */
+let gender = localStorage.getItem('bg') || '';
+function setGender(g){
+  gender = g;
+  $('g_M').classList.toggle('on', g === 'M');
+  $('g_F').classList.toggle('on', g === 'F');
+}
+if(gender) setGender(gender);
 function join(){
   const v = $('name').value.trim();
-  if(!v) return;
-  name = v; localStorage.setItem('bn', v);
-  socket.emit('join', {token, name});
+  if(!v){ alert('Entre ton pseudo.'); return; }
+  if(!gender){ alert('Choisis Homme ou Femme.'); return; }
+  if(!$('adult').checked){ alert('Le jeu est réservé aux 18 ans et plus.'); return; }
+  name = v;
+  localStorage.setItem('bn', v);
+  localStorage.setItem('bg', gender);
+  localStorage.setItem('ad', '1');
+  socket.emit('join', {token, name, gender, adult: true});
 }
 $('name').addEventListener('keydown', e => { if(e.key === 'Enter') join(); });
-socket.on('connect', () => { if(name) socket.emit('join', {token, name}); });
+socket.on('connect', () => { if(name && gender && localStorage.getItem('ad') === '1') socket.emit('join', {token, name, gender, adult: true}); });
 socket.on('joined', d => { myPid = d.pid; if($('join').style.display !== 'none') show('start'); });
 socket.on('full', () => { alert('La partie est pleine (10 joueurs).'); localStorage.removeItem('bn'); name = ''; show('join'); });
 function modify(){
