@@ -5,141 +5,193 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jeu de la Bouteille</title>
 <style>
-  :root{
-    --bg1:#03130f; --bg2:#06261d;
-    --main:#2ee6a6; --main2:#00b8d4;
-    --gold1:#ff9f1c; --gold2:#ffd23f;
-    --card:#0a2a22; --text:#eafff7; --muted:#9bd8c4;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,sans-serif;color:var(--text);text-align:center;min-height:100vh;
-    background:radial-gradient(circle at 50% 0%,#0b4a39 0,transparent 55%),
-               radial-gradient(circle at 50% 100%,#0b3b4a 0,transparent 50%),
-               linear-gradient(var(--bg2),var(--bg1))}
-  .screen{display:none;max-width:440px;margin:0 auto;padding:16px}
-  .head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-  .logo{width:56px;height:56px;border-radius:14px;border:2px solid var(--main2);background:#052018;
-    display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex:none}
-  .head h2{flex:1;margin:0;font-size:1.6rem;text-shadow:0 0 14px var(--main)}
-  p.sub{color:var(--muted);margin:6px 0 14px}
-  button,input,select{font-size:1rem;font-family:inherit}
-  .big{display:block;width:100%;padding:18px;margin:12px 0;border-radius:40px;border:2px solid #fff3;
-    font-weight:800;letter-spacing:1px;cursor:pointer;color:#10301f}
-  .big.gold{background:linear-gradient(90deg,var(--gold1),var(--gold2))}
-  .big.out{background:#06201a;color:var(--text);border-color:var(--main2)}
-  .big.out.on{border-color:var(--gold2);color:var(--gold2)}
-  .big:disabled{opacity:.45}
-  input,select{width:100%;padding:14px;border-radius:14px;border:2px solid var(--main2);background:#06201a;color:var(--text);margin:6px 0}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .grid .big{margin:0;padding:13px;font-size:.9rem}
-  #board{position:relative;width:340px;height:340px;margin:6px auto}
-  #ring{position:absolute;left:20px;top:20px;width:300px;height:300px;border-radius:50%;
-    border:6px solid var(--main);box-shadow:0 0 25px var(--main),inset 0 0 25px var(--main2);
-    background:radial-gradient(circle,#0c3a30,#04130f 70%)}
-  .p{position:absolute;transform:translate(-50%,-50%);width:92px;padding:9px 4px;border-radius:16px;
-    background:#071f19;border:2px solid var(--main2);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:.3s}
-  .p.me{background:#0e4a3b}
-  .p.spin{border-color:var(--gold2);box-shadow:0 0 12px var(--gold2)}
-  .p.off{opacity:.4}
-  .p.win{background:linear-gradient(90deg,var(--gold1),var(--gold2));color:#10301f;font-weight:800;transform:translate(-50%,-50%) scale(1.2);z-index:3}
-  #bottle{position:absolute;left:50%;top:50%;width:80px;height:220px;margin:-110px 0 0 -40px;transition:transform 4s cubic-bezier(.15,.7,.2,1)}
-  #bottle img{width:100%;height:100%;object-fit:contain;display:block}
-  .two{display:flex;gap:10px}.two .big{margin:8px 0;padding:14px;font-size:.9rem}
-  #modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;z-index:9;padding:20px}
-  #mbox{background:var(--card);border:2px solid var(--main);border-radius:22px;padding:22px;width:100%;max-width:380px;box-shadow:0 0 30px var(--main2);max-height:85vh;overflow:auto}
-  #mbody{font-size:1.1rem;line-height:1.5}
-  #mbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-  #mbtns button{flex:1 1 40%;padding:14px;border-radius:30px;border:0;font-weight:800;background:linear-gradient(90deg,var(--gold1),var(--gold2));color:#10301f}
-  .r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #fff2;text-align:left;font-size:.95rem}
-  .mini{border:0;border-radius:12px;padding:6px 12px;background:var(--main);font-weight:800;color:#10301f}
-#lv_all,#lv_easy,#lv_mid,#lv_hard,#lv_romantic{display:none}
-#settings p.sub:nth-of-type(1){display:none}
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+:root{--v1:#5b21ff;--v2:#8a3ffc;--p1:#ff2d87;--p2:#ff6bb5;--o1:#ff9f1c;--o2:#ffc94d;--muted:#cdb8f5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,sans-serif;color:#fff;text-align:center;min-height:100vh;
+  background:radial-gradient(circle at 50% 0%,#5a1a8a 0,transparent 55%),radial-gradient(circle at 50% 100%,#8a1a5a 0,transparent 45%),linear-gradient(#1b0a3c,#0e0524)}
+.screen{display:none;max-width:440px;margin:0 auto;padding:14px 16px 24px;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.round{width:46px;height:46px;border-radius:50%;border:0;background:#0006;color:#fff;font-size:1.5rem;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:24px;background:#0008;border:1px solid #fff2;font-weight:800}
+.logo{font-family:'Pacifico',cursive;font-size:2.2rem;line-height:1.1;margin:6px 0;background:linear-gradient(#fff 10%,var(--p2) 55%,var(--p1));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #ff2d8799)}
+.logo b{display:block;font-size:3.4rem;font-weight:400}
+.tag{color:var(--muted);font-style:italic;margin:10px 0 22px}
+.btn{display:block;width:100%;border:0;border-radius:40px;padding:16px;font-size:1.05rem;font-weight:800;color:#fff;cursor:pointer;margin:10px 0}
+.btn.pink{background:linear-gradient(90deg,var(--p1),#ff4f9a);box-shadow:0 6px 18px #ff2d8766}
+.btn.violet{background:linear-gradient(90deg,var(--v1),var(--v2))}
+.btn.dark{background:#ffffff14;border:1px solid #fff3}
+.btn:disabled{opacity:.55}
+.menu{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:22px;padding:16px;margin:12px 0;color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 16px #0006,inset 0 2px 0 #fff3}
+.menu .mi{font-size:1.9rem;width:46px;text-align:center}
+.menu b{display:block;font-size:1.15rem}
+.menu .s{font-size:.85rem;opacity:.9}
+.menu .ch{margin-left:auto;font-size:1.8rem}
+.m1{background:linear-gradient(90deg,#4c1dff,#7c3aed)}
+.m2{background:linear-gradient(90deg,#ff2d87,#ff5aa5)}
+.m3{background:linear-gradient(90deg,#ff9f1c,#ffb703)}
+.m4{background:linear-gradient(90deg,#16a34a,#4ade80)}
+input,select{width:100%;padding:14px;border-radius:16px;border:2px solid #8a3ffc;background:#12062a;color:#fff;margin:6px 0;font-size:1rem}
+.sex{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.sex .btn{margin:0;background:#12062a;border:2px solid #8a3ffc}
+.sex .btn.on{border-color:var(--o2);color:var(--o2)}
+.chk{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0;color:var(--muted)}
+.chk input{width:auto;margin:0;padding:0}
+.banner{display:inline-block;padding:12px 22px;border-radius:30px;background:linear-gradient(90deg,#3b0f8f,#5b21b6);border:2px solid #a77bff;font-weight:800;margin:4px 0 8px;min-width:70%}
+#stage{position:relative;width:340px;height:340px;margin:0 auto}
+#table{position:absolute;left:50px;top:50px;width:240px;height:240px;border-radius:50%;
+  background:repeating-linear-gradient(100deg,#00000010 0 6px,#ffffff08 6px 12px),radial-gradient(circle at 45% 35%,#b97633,#6e3b15 75%);
+  border:6px solid #3d1e0a;box-shadow:0 10px 30px #000a,inset 0 0 30px #0007}
+#bottle{position:absolute;left:50%;top:50%;width:52px;height:156px;margin:-78px 0 0 -26px;transition:transform 4s cubic-bezier(.15,.7,.2,1);filter:drop-shadow(4px 6px 5px #0008)}
+#bottle svg{width:100%;height:100%;display:block}
+.av{position:absolute;transform:translate(-50%,-50%);width:64px;transition:.3s}
+.av .c{width:46px;height:46px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;border:3px solid #fff;box-shadow:0 3px 8px #0008}
+.av span{display:block;font-size:.65rem;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px #000}
+.av.me .c{border-color:var(--o2)}
+.av.spin .c{box-shadow:0 0 0 3px var(--p1),0 0 14px var(--p1)}
+.av.win{transform:translate(-50%,-50%) scale(1.25);z-index:3}
+.av.win .c{box-shadow:0 0 0 4px var(--o2),0 0 20px var(--o2)}
+.av.off{opacity:.4}
+#modal{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;z-index:9;padding:18px}
+#mbox{background:linear-gradient(#2d1160,#150a30);border:2px solid #8a3ffc;border-radius:26px;padding:20px;width:100%;max-width:380px;box-shadow:0 0 30px #8a3ffc88;max-height:88vh;overflow:auto}
+#mbody{font-size:1.1rem;line-height:1.5}
+#mbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#mbtns button{flex:1 1 40%;padding:14px;border-radius:30px;border:0;font-weight:800;color:#fff;background:linear-gradient(90deg,var(--p1),#ff4f9a)}
+.pill{display:inline-block;padding:10px 20px;border-radius:24px;background:#0008;font-weight:800;margin-bottom:8px}
+.who{color:var(--muted);font-size:.9rem;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{border:0;border-radius:22px;padding:16px 8px;color:#fff;cursor:pointer;text-align:center;box-shadow:inset 0 2px 0 #fff4}
+.opt.v{background:linear-gradient(#6d28ff,#4c1dd6)}
+.opt.g{background:linear-gradient(#ff3b57,#c8102e)}
+.opt .q{display:block;font-size:2.6rem;line-height:1.1}
+.opt strong{display:block;font-size:1.3rem}
+.opt small{display:block;font-size:.8rem;opacity:.9;margin-top:4px}
+.ban{display:inline-flex;align-items:center;gap:10px;padding:8px 22px;border-radius:16px;font-size:1.6rem;margin-bottom:-14px;position:relative;z-index:2;font-family:'Pacifico',cursive}
+.ban .ico{font-size:1.8rem}
+.ban-v{background:linear-gradient(#7c3aed,#5b21b6)}
+.ban-g{background:linear-gradient(#ff5a1f,#c8102e)}
+.paper{background:#fff4e0;color:#3a1a05;border-radius:20px;padding:30px 16px 18px;font-size:1.25rem;font-style:italic;font-weight:700;box-shadow:inset 0 0 0 3px #ffb703}
+.paper .for{font-size:.8rem;font-style:normal;font-weight:600;margin-top:10px;color:#9a5b1a}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #fff2;text-align:left;font-size:.95rem}
+.mini{border:0;border-radius:12px;padding:6px 12px;background:var(--p1);font-weight:800;color:#fff}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#6d0016"/><stop offset=".35" stop-color="#ff3b57"/><stop offset=".6" stop-color="#c8102e"/><stop offset="1" stop-color="#4f000d"/></linearGradient>
+<linearGradient id="gc" x1="0" x2="1"><stop offset="0" stop-color="#9c0024"/><stop offset=".5" stop-color="#ff6b87"/><stop offset="1" stop-color="#7a001c"/></linearGradient>
+</defs>
+<symbol id="bt" viewBox="0 0 70 200">
+<path d="M26 12 L44 12 L44 22 Q44 30 43 40 L42 66 Q42 78 54 92 Q58 98 58 108 L58 188 Q58 196 50 196 L20 196 Q12 196 12 188 L12 108 Q12 98 16 92 Q28 78 28 66 L27 40 Q26 30 26 22 Z" fill="url(#gr)"/>
+<rect x="24" y="3" width="22" height="10" rx="3" fill="url(#gc)"/>
+<rect x="17" y="100" width="5" height="82" rx="2.5" fill="#fff" opacity=".3"/>
+<rect x="31" y="30" width="3" height="32" rx="1.5" fill="#fff" opacity=".3"/>
+</symbol>
+</svg>
 
-<div class="screen" id="join">
-  <div class="head"><div class="logo">🍾</div><h2>Jeu de la Bouteille</h2></div>
-  <p class="sub">Choisis ton pseudo pour rejoindre la partie.</p>
-  <input id="name" placeholder="Ton pseudo" maxlength="15">
-  <div class="grid" style="margin:8px 0">
-    <button class="big out" id="g_M" onclick="setGender('M')">👨 HOMME</button>
-    <button class="big out" id="g_F" onclick="setGender('F')">👩 FEMME</button>
+<div class="screen" id="splash">
+  <div style="height:290px;position:relative">
+    <div style="position:absolute;left:50%;top:10px;width:90px;height:260px;margin-left:-45px;transform:rotate(20deg);filter:drop-shadow(0 0 25px #ff2d87)">
+      <svg viewBox="0 0 70 200" style="width:100%;height:100%"><use href="#bt"/></svg>
+    </div>
   </div>
-  <label style="display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0;color:var(--muted)"><input type="checkbox" id="adult" style="width:auto;margin:0;padding:0"> J'ai 18 ans ou plus</label>
-  <button class="big gold" onclick="join()">REJOINDRE</button>
+  <div class="logo">Jeu de la<b>Bouteille</b></div>
+  <p class="tag">Tournez... Choisissez...<br>Révélez la vérité ou relevez le défi !</p>
+  <button class="btn pink" onclick="start()">▶ Commencer</button>
 </div>
 
-<div class="screen" id="start">
-  <div class="head"><div class="logo">🍾</div><h2>Commencer</h2></div>
-  <p class="sub">Attends tes amis ou lance la partie.</p>
-  <button class="big gold" id="playbtn" onclick="show('boardscreen')">JOUER (0)</button>
-  <button class="big out" onclick="modify()">MODIFIER MON PSEUDO</button>
+<div class="screen" id="join">
+  <div class="top"><button class="round" onclick="show('splash')">‹</button><span></span></div>
+  <div class="logo">Jeu de la<b>Bouteille</b></div>
+  <p class="tag">Choisis ton pseudo pour rejoindre la partie.</p>
+  <input id="name" placeholder="Ton pseudo" maxlength="15">
+  <div class="sex">
+    <button class="btn" id="g_M" onclick="setGender('M')">👨 HOMME</button>
+    <button class="btn" id="g_F" onclick="setGender('F')">👩 FEMME</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="adult"> J'ai 18 ans ou plus</label>
+  <button class="btn pink" onclick="join()">REJOINDRE</button>
+</div>
+
+<div class="screen" id="menu">
+  <div class="top">
+    <button class="round" onclick="show('settings')">⚙️</button>
+    <span class="chip">👑 <span id="crown">0</span></span>
+  </div>
+  <div class="logo">Jeu de la<b>Bouteille</b></div>
+  <button class="menu m1" onclick="show('board')"><span class="mi">👥</span><span><b>Jouer</b><span class="s">Avec vos amis</span></span><span class="ch">›</span></button>
+  <button class="menu m2" onclick="show('settings')"><span class="mi">⚙️</span><span><b>Paramètres</b><span class="s">Personnalisez le jeu</span></span><span class="ch">›</span></button>
+  <button class="menu m3" onclick="show('ranking')"><span class="mi">📊</span><span><b>Classement</b><span class="s">Voyez les meilleurs</span></span><span class="ch">›</span></button>
+  <button class="menu m4" onclick="show('about')"><span class="mi">ℹ️</span><span><b>À propos</b><span class="s">En savoir plus</span></span><span class="ch">›</span></button>
+</div>
+
+<div class="screen" id="board">
+  <div class="top">
+    <button class="round" onclick="show('menu')">‹</button>
+    <span class="chip">👥 <span id="cnt">0</span></span>
+  </div>
+  <div class="banner" id="banner">Tournez la bouteille !</div>
+  <div id="stage">
+    <div id="table"></div>
+    <div id="bottle"><svg viewBox="0 0 70 200"><use href="#bt"/></svg></div>
+  </div>
+  <button class="btn pink" id="spin" onclick="socket.emit('spin')" disabled>TOURNER</button>
+  <button class="btn dark" id="minebtn" onclick="showMine()">MES CARTES (0)</button>
 </div>
 
 <div class="screen" id="settings">
-  <div class="head"><div class="logo">⚙️</div><h2>Réglages</h2></div>
-  <p class="sub">Niveau de difficulté</p>
-  <div class="grid">
-    <button class="big out" id="lv_all" onclick="setLevel('all')">TOUS</button>
-    <button class="big out" id="lv_easy" onclick="setLevel('easy')">FACILE</button>
-    <button class="big out" id="lv_mid" onclick="setLevel('mid')">INTERMÉDIAIRE</button>
-    <button class="big out" id="lv_hard" onclick="setLevel('hard')">DIFFICILE</button>
-    <button class="big out" id="lv_romantic" style="grid-column:span 2" onclick="setLevel('romantic')">ROMANTIQUE 💞</button>
-  </div>
-  <div class="grid" style="margin-top:12px">
-    <button class="big out" id="sndbtn" onclick="toggleSound()">SON</button>
-    <button class="big out" id="pausebtn" onclick="togglePause()">PAUSE</button>
-  </div>
-  <p class="sub" style="margin-top:18px">Ajouter une carte perso</p>
+  <div class="top"><button class="round" onclick="show('menu')">‹</button><span class="chip">⚙️ Paramètres</span></div>
+  <button class="btn dark" id="sndbtn" onclick="toggleSound()">SON</button>
+  <button class="btn dark" id="pausebtn" onclick="togglePause()">PAUSE</button>
+  <p class="tag" style="margin:18px 0 4px">Ajouter une carte perso</p>
   <select id="ctype"><option value="truth">Vérité</option><option value="dare">Gage</option></select>
   <input id="ctext" placeholder="Ta question ou ton gage" maxlength="120">
-  <button class="big out" onclick="addCard()">AJOUTER</button>
-  <div class="grid">
-    <button class="big out" onclick="showHistory()">HISTORIQUE</button>
-    <button class="big out" onclick="showScores()">SCORES</button>
-  </div>
-  <button class="big gold" onclick="show('boardscreen')">RETOUR</button>
+  <button class="btn violet" onclick="addCard()">AJOUTER</button>
+  <button class="btn dark" onclick="showHistory()">📜 HISTORIQUE</button>
+  <button class="btn dark" onclick="modify()">CHANGER DE PSEUDO</button>
 </div>
 
-<div class="screen" id="boardscreen">
-  <div class="head"><div class="logo">🍾</div><h2>Vérité ou Gage</h2></div>
-  <p class="sub" id="sub">Appuie sur TOURNER</p>
-  <div id="board">
-    <div id="ring"></div>
-    <div id="bottle"><img src="bouteille.png" alt=""></div>
-  </div>
-  <button class="big gold" id="spin" onclick="socket.emit('spin')" disabled>TOURNER</button>
-  <div class="two">
-    <button class="big out" id="minebtn" onclick="showMine()">MES DÉFIS (0)</button>
-    <button class="big out" onclick="show('settings')">RÉGLAGES</button>
-  </div>
+<div class="screen" id="ranking">
+  <div class="top"><button class="round" onclick="show('menu')">‹</button><span class="chip">📊 Classement</span></div>
+  <p class="tag" style="margin:8px 0">Nombre de fois désigné</p>
+  <div id="rklist"></div>
+</div>
+
+<div class="screen" id="about">
+  <div class="top"><button class="round" onclick="show('menu')">‹</button><span class="chip">ℹ️ À propos</span></div>
+  <p class="tag">Jeu de la bouteille en ligne, réservé aux adultes (18 ans et plus).<br><br>Celui qui tourne la bouteille lit la carte. Le joueur désigné choisit Vérité ou Gage.<br><br>Chacun peut toujours passer une carte.</p>
 </div>
 
 <div id="modal"><div id="mbox"><div id="mbody"></div><div id="mbtns"></div></div></div>
-
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket = io();
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LV = {all:'Carte', easy:'Facile', mid:'Intermédiaire', hard:'Difficile', custom:'Perso', romantic:'Romantique'};
+const LV = {all:'Carte', custom:'Perso'};
 const TY = {truth:'Vérité', dare:'Gage', none:'—'};
+const SCREENS = ['splash','join','menu','board','settings','ranking','about'];
 
 let token = localStorage.getItem('bt');
 if(!token){ token = Date.now().toString(36) + Math.random().toString(36).slice(2,14); localStorage.setItem('bt', token); }
 let name = localStorage.getItem('bn') || '';
+let gender = localStorage.getItem('bg') || '';
 let sound = localStorage.getItem('snd') !== '0';
-let myPid = null, curModal = '', challenges = [], prevPhase = 'idle';
+let myPid = null, curModal = '', challenges = [], prevPhase = 'idle', cur = 'splash';
 let S = {players:[], spinnerPid:null, targetPid:null, phase:'idle', paused:false, level:'all', rot:0, history:[]};
 const P = pid => S.players.find(p => p.pid === pid);
 const onlineN = () => S.players.filter(p => p.online).length;
+const colorOf = n => 'hsl(' + ([...n].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 360) + ',70%,45%)';
 
 function show(id){
-  ['join','start','settings','boardscreen'].forEach(s => $(s).style.display = s === id ? 'block' : 'none');
-  if(id === 'settings') renderSettings();
+  cur = id;
+  SCREENS.forEach(s => $(s).style.display = s === id ? 'block' : 'none');
+  if(id === 'ranking') renderRanking();
+  if(id === 'board') draw();
+  window.scrollTo(0, 0);
 }
-show('join');
+show('splash');
 
 /* ---- son ---- */
 let actx = null;
@@ -150,18 +202,18 @@ function beep(f, d){
     const o = actx.createOscillator(), g = actx.createGain();
     o.frequency.value = f; g.gain.value = .08;
     o.connect(g); g.connect(actx.destination);
-    o.start(); o.stop(actx.currentTime + d/1000);
+    o.start(); o.stop(actx.currentTime + d / 1000);
   }catch(e){}
 }
 
-/* ---- connexion ---- */
-let gender = localStorage.getItem('bg') || '';
+/* ---- inscription ---- */
 function setGender(g){
   gender = g;
   $('g_M').classList.toggle('on', g === 'M');
   $('g_F').classList.toggle('on', g === 'F');
 }
 if(gender) setGender(gender);
+function start(){ if(myPid) show('menu'); else show('join'); }
 function join(){
   const v = $('name').value.trim();
   if(!v){ alert('Entre ton pseudo.'); return; }
@@ -174,8 +226,10 @@ function join(){
   socket.emit('join', {token, name, gender, adult: true});
 }
 $('name').addEventListener('keydown', e => { if(e.key === 'Enter') join(); });
-socket.on('connect', () => { if(name && gender && localStorage.getItem('ad') === '1') socket.emit('join', {token, name, gender, adult: true}); });
-socket.on('joined', d => { myPid = d.pid; if($('join').style.display !== 'none') show('start'); });
+socket.on('connect', () => {
+  if(name && gender && localStorage.getItem('ad') === '1') socket.emit('join', {token, name, gender, adult: true});
+});
+socket.on('joined', d => { myPid = d.pid; if(cur === 'join') show('menu'); });
 socket.on('full', () => { alert('La partie est pleine (10 joueurs).'); localStorage.removeItem('bn'); name = ''; show('join'); });
 function modify(){
   socket.emit('leave');
@@ -203,56 +257,70 @@ function subText(){
   if(S.paused) return '⏸ Partie en pause';
   const sp = P(S.spinnerPid), tg = P(S.targetPid);
   if(S.phase === 'spinning') return 'La bouteille tourne...';
-  if(S.phase === 'choosing') return tg ? (tg.pid === myPid ? 'À toi de choisir !' : tg.name + ' choisit une carte...') : '';
+  if(S.phase === 'choosing') return tg ? (tg.pid === myPid ? 'À toi de choisir !' : tg.name + ' choisit...') : '';
   if(onlineN() < 2) return 'Attends au moins 2 joueurs';
-  if(!sp) return '';
-  return sp.pid === myPid ? 'À toi : appuie sur TOURNER' : 'Au tour de ' + sp.name + ' de tourner';
+  if(!sp) return 'Tournez la bouteille !';
+  return sp.pid === myPid ? 'Tournez la bouteille !' : sp.name + ' tourne la bouteille';
 }
 function draw(){
-  document.querySelectorAll('.p').forEach(e => e.remove());
+  document.querySelectorAll('.av').forEach(e => e.remove());
   const n = S.players.length;
   S.players.forEach((p, i) => {
     const a = (i * 360 / n) * Math.PI / 180;
     const d = document.createElement('div');
-    d.className = 'p' + (p.pid === myPid ? ' me' : '') + (p.pid === S.spinnerPid ? ' spin' : '')
+    d.className = 'av' + (p.pid === myPid ? ' me' : '') + (p.pid === S.spinnerPid ? ' spin' : '')
       + (!p.online ? ' off' : '') + (S.phase === 'choosing' && p.pid === S.targetPid ? ' win' : '');
-    d.textContent = p.name;
-    d.style.left = (170 + 150 * Math.sin(a)) + 'px';
-    d.style.top = (170 - 150 * Math.cos(a)) + 'px';
-    $('board').appendChild(d);
+    d.style.left = (170 + 140 * Math.sin(a)) + 'px';
+    d.style.top = (170 - 140 * Math.cos(a)) + 'px';
+    d.innerHTML = '<div class="c" style="background:' + colorOf(p.name) + '">' + esc(([...p.name][0] || '?').toUpperCase()) + '</div><span>' + esc(p.name) + '</span>';
+    $('stage').appendChild(d);
   });
+}
+function refreshSpin(){
+  const can = !S.paused && onlineN() >= 2 && S.phase === 'idle' && S.spinnerPid === myPid;
+  $('spin').disabled = !can;
+  $('spin').textContent = S.phase === 'spinning' ? '↻ La bouteille tourne...' : 'TOURNER';
 }
 function updateMine(){
   const n = challenges.filter(c => c.status === 'pending').length;
-  $('minebtn').textContent = 'MES DÉFIS (' + n + ')';
+  $('minebtn').textContent = 'MES CARTES (' + n + ')';
 }
 function openChoose(){
   const sp = P(S.spinnerPid);
-  openModal("<b>C'est à toi !</b><br>" + (sp ? esc(sp.name) : 'Le joueur') + " va te lire la carte. Choisis :", [
-    ['VÉRITÉ', () => socket.emit('pick', 'truth')],
-    ['GAGE', () => socket.emit('pick', 'dare')],
-    ['Passer mon tour', () => socket.emit('passPick')]
-  ], 'choose');
+  openModal('<div class="pill">Choisissez une option</div>' +
+    '<div class="who">' + (sp ? esc(sp.name) : 'Le joueur') + ' va te lire la carte</div>' +
+    '<div class="opts">' +
+    '<button class="opt v" onclick="socket.emit(\'pick\',\'truth\')"><b class="q">?</b><strong>Vérité</strong><small>Pose une question osée !</small></button>' +
+    '<button class="opt g" onclick="socket.emit(\'pick\',\'dare\')"><b class="q">🔥</b><strong>Gage</strong><small>Relevez un défi excitant !</small></button>' +
+    '</div>', [['✕ Annuler', () => socket.emit('passPick')]], 'choose');
 }
 
 socket.on('state', s => {
   S = s;
-  $('playbtn').textContent = 'JOUER (' + S.players.length + ')';
   $('bottle').style.transform = 'rotate(' + S.rot + 'deg)';
+  $('cnt').textContent = S.players.length;
+  const me = P(myPid);
+  $('crown').textContent = me ? me.score : 0;
   draw();
-  $('sub').textContent = subText();
-  $('spin').disabled = !(S.phase === 'idle' && !S.paused && S.spinnerPid === myPid && onlineN() >= 2);
+  $('banner').textContent = subText();
+  refreshSpin();
   renderSettings();
+  if(cur === 'ranking') renderRanking();
   if(S.phase === 'choosing' && prevPhase !== 'choosing') beep(880, 200);
   prevPhase = S.phase;
   if(S.phase === 'choosing' && S.targetPid === myPid){ if(curModal !== 'choose') openChoose(); }
   else if(curModal === 'choose') closeModal();
 });
-socket.on('spin', () => { [0,300,700,1200,1900,2800].forEach(t => setTimeout(() => beep(400, 60), t)); });
+socket.on('spin', () => { closeModal(); [0,300,700,1200,1900,2800].forEach(t => setTimeout(() => beep(400, 60), t)); });
 socket.on('challenges', list => { challenges = list; updateMine(); });
 socket.on('newChallenge', cid => openPrivate(cid));
 
-/* ---- défis privés ---- */
+/* ---- cartes ---- */
+function cardHtml(ch){
+  const dare = ch.type === 'dare';
+  return '<div class="ban ' + (dare ? 'ban-g' : 'ban-v') + '"><span class="ico">' + (dare ? '😈' : '?') + '</span>' + (dare ? 'Gage !' : 'Vérité !') + '</div>' +
+    '<div class="paper">' + esc(ch.text) + '<div class="for">pour ' + esc(ch.forName) + '</div></div>';
+}
 function openPrivate(cid){
   const ch = challenges.find(c => c.cid === cid);
   const who = ch ? esc(ch.forName) : '';
@@ -264,14 +332,12 @@ function openPrivate(cid){
 function showChallenge(cid){
   const ch = challenges.find(c => c.cid === cid);
   if(!ch){ closeModal(); return; }
-  const head = '<small>' + TY[ch.type] + ' · ' + LV[ch.level] + ' · pour <b>' + esc(ch.forName) + '</b></small><br>';
   if(ch.status !== 'pending'){
-    openModal(head + esc(ch.text) + '<br><small>' + (ch.status === 'done' ? '✅ Réalisé' : '⏭ Passé') + '</small>',
-      [['Fermer', closeModal]], 'ch');
+    openModal(cardHtml(ch) + '<br><small>' + (ch.status === 'done' ? '✅ Réalisé' : '⏭ Passé') + '</small>', [['Fermer', closeModal]], 'ch');
     return;
   }
-  openModal(head + '<b>' + esc(ch.text) + '</b>', [
-    ['Terminé', () => confirmDone(cid)],
+  openModal(cardHtml(ch), [
+    ['Terminé ›', () => confirmDone(cid)],
     ['Passer', () => resolve(cid, 'skipped')],
     ['Plus tard', closeModal]
   ], 'ch');
@@ -293,14 +359,12 @@ function showMine(){
   openModal('<b>Mes cartes</b>' + rows, [['Fermer', closeModal]], 'mine');
 }
 
-/* ---- réglages, historique, scores ---- */
-function setLevel(l){ socket.emit('setLevel', l); }
+/* ---- paramètres, historique, classement ---- */
 function toggleSound(){ sound = !sound; localStorage.setItem('snd', sound ? '1' : '0'); renderSettings(); beep(660, 120); }
 function togglePause(){ socket.emit('pause', !S.paused); }
 function renderSettings(){
-  ['all','easy','mid','hard','romantic'].forEach(l => $('lv_' + l).classList.toggle('on', S.level === l));
-  $('sndbtn').textContent = 'SON : ' + (sound ? 'ACTIVÉ' : 'COUPÉ');
-  $('pausebtn').textContent = S.paused ? 'REPRENDRE' : 'METTRE EN PAUSE';
+  $('sndbtn').textContent = '🔊 SON : ' + (sound ? 'ACTIVÉ' : 'COUPÉ');
+  $('pausebtn').textContent = S.paused ? '▶ REPRENDRE LA PARTIE' : '⏸ METTRE EN PAUSE';
 }
 function addCard(){
   const v = $('ctext').value.trim();
@@ -313,14 +377,14 @@ function showHistory(){
   const icon = {pending:'⏳ en cours', done:'✅ fait', skipped:'⏭ passé', passed:'⏭ tour passé'};
   const rows = [...S.history].reverse().map(x =>
     '<div class="r"><span><b>' + esc(x.name) + '</b> → ' + esc(x.forName || x.name) + '<br><small>' +
-    (x.type === 'none' ? 'Sans carte' : TY[x.type] + ' · ' + LV[x.level]) +
+    (x.type === 'none' ? 'Sans carte' : TY[x.type] + ' · ' + (LV[x.level] || '')) +
     '</small></span><span>' + icon[x.status] + '</span></div>').join('');
   openModal('<b>Historique</b>' + (rows || '<br><small>Rien pour le moment.</small>'), [['Fermer', closeModal]], 'hist');
 }
-function showScores(){
-  const rows = [...S.players].sort((a,b) => b.score - a.score)
-    .map(p => '<div class="r"><span>' + esc(p.name) + '</span><span>' + p.score + ' fois</span></div>').join('');
-  openModal('<b>Scores</b><br><small>Nombre de fois désigné</small>' + rows, [['Fermer', closeModal]], 'sc');
+function renderRanking(){
+  const rows = [...S.players].sort((a, b) => b.score - a.score).map((p, i) =>
+    '<div class="r"><span>' + (i === 0 && p.score > 0 ? '👑 ' : (i + 1) + '. ') + esc(p.name) + '</span><b>' + p.score + '</b></div>').join('');
+  $('rklist').innerHTML = rows || '<p class="tag">Aucun joueur pour le moment.</p>';
 }
 </script>
 </body>
