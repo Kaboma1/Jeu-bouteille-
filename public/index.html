@@ -6,103 +6,112 @@
 <title>Jeu de la Bouteille</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
-:root{--v1:#5b21ff;--v2:#8a3ffc;--p1:#ff2d87;--p2:#ff6bb5;--o1:#ff9f1c;--o2:#ffc94d;--muted:#cdb8f5}
+:root{--gold:linear-gradient(#ffe9a0,#ffc233 45%,#c98a06);--gl:#d9a521;--muted:#d8c9a8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,sans-serif;color:#fff;text-align:center;min-height:100vh;
-  background:radial-gradient(circle at 50% 0%,#5a1a8a 0,transparent 55%),radial-gradient(circle at 50% 100%,#8a1a5a 0,transparent 45%),linear-gradient(#1b0a3c,#0e0524)}
+  background:radial-gradient(circle at 15% 0%,#3d2a08 0,transparent 45%),radial-gradient(circle at 90% 100%,#3a0a2e 0,transparent 50%),radial-gradient(circle at 50% 50%,#150a1e,#050308)}
 .screen{display:none;max-width:440px;margin:0 auto;padding:14px 16px 24px;min-height:100vh}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.round{width:46px;height:46px;border-radius:50%;border:0;background:#0006;color:#fff;font-size:1.5rem;cursor:pointer}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:24px;background:#0008;border:1px solid #fff2;font-weight:800}
-.logo{font-family:'Pacifico',cursive;font-size:2.2rem;line-height:1.1;margin:6px 0;background:linear-gradient(#fff 10%,var(--p2) 55%,var(--p1));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #ff2d8799)}
-.logo b{display:block;font-size:3.4rem;font-weight:400}
-.tag{color:var(--muted);font-style:italic;margin:10px 0 22px}
-.btn{display:block;width:100%;border:0;border-radius:40px;padding:16px;font-size:1.05rem;font-weight:800;color:#fff;cursor:pointer;margin:10px 0}
-.btn.pink{background:linear-gradient(90deg,var(--p1),#ff4f9a);box-shadow:0 6px 18px #ff2d8766}
-.btn.violet{background:linear-gradient(90deg,var(--v1),var(--v2))}
-.btn.dark{background:#ffffff14;border:1px solid #fff3}
+.round{width:46px;height:46px;border-radius:50%;border:2px solid var(--gl);background:#000a;color:#fff;font-size:1.5rem;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:24px;background:#000a;border:2px solid var(--gl);font-weight:800}
+.crownic{font-size:2.4rem;margin-bottom:-12px;filter:drop-shadow(0 0 8px #ffc233)}
+.logo{font-family:'Pacifico',cursive;font-size:2.4rem;line-height:1.05;margin:4px 0;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #5a3a00) drop-shadow(0 0 12px #ffc23366)}
+.logo b{display:block;font-size:3.6rem;font-weight:400}
+.tag{color:var(--muted);font-style:italic;margin:8px 0 18px}
+.btn{display:block;width:100%;border:2px solid #fff5;border-radius:40px;padding:15px;font-size:1.1rem;font-weight:800;color:#fff;cursor:pointer;margin:10px 0;box-shadow:0 5px 14px #000a,inset 0 2px 0 #fff4}
+.btn.gold{background:var(--gold);color:#2a1a00;border-color:#fff8}
+.btn.purple{background:linear-gradient(#9a55ff,#4c1dd6)}
+.btn.blue{background:linear-gradient(#35b6ff,#0b5bd3)}
+.btn.red{background:linear-gradient(#ff5a5a,#c4101c)}
+.btn.dark{background:#ffffff12;border-color:#d9a52188}
 .btn:disabled{opacity:.55}
-.menu{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:22px;padding:16px;margin:12px 0;color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 16px #0006,inset 0 2px 0 #fff3}
-.menu .mi{font-size:1.9rem;width:46px;text-align:center}
-.menu b{display:block;font-size:1.15rem}
-.menu .s{font-size:.85rem;opacity:.9}
-.menu .ch{margin-left:auto;font-size:1.8rem}
-.m1{background:linear-gradient(90deg,#4c1dff,#7c3aed)}
-.m2{background:linear-gradient(90deg,#ff2d87,#ff5aa5)}
-.m3{background:linear-gradient(90deg,#ff9f1c,#ffb703)}
-.m4{background:linear-gradient(90deg,#16a34a,#4ade80)}
-input,select{width:100%;padding:14px;border-radius:16px;border:2px solid #8a3ffc;background:#12062a;color:#fff;margin:6px 0;font-size:1rem}
+.icons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.icons button{background:#000a;border:1px solid #d9a52166;border-radius:16px;color:#fff;padding:10px 4px;font-size:.8rem;cursor:pointer}
+.icons span{display:block;font-size:1.5rem}
+.hero{position:relative;height:250px}
+.swirl{position:absolute;left:50%;top:50%;width:230px;height:90px;margin:-45px 0 0 -115px;border:3px solid #ffc233;border-radius:50%;transform:rotate(-12deg);box-shadow:0 0 18px #ffc233,inset 0 0 14px #ffc23388}
+.hb{position:absolute;left:50%;top:0;width:84px;height:240px;margin-left:-42px;transform:rotate(25deg);filter:drop-shadow(0 0 22px #ff7a1a)}
+input,select{width:100%;padding:14px;border-radius:16px;border:2px solid var(--gl);background:#0b0612;color:#fff;margin:6px 0;font-size:1rem}
 .sex{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
-.sex .btn{margin:0;background:#12062a;border:2px solid #8a3ffc}
-.sex .btn.on{border-color:var(--o2);color:var(--o2)}
+.sex .btn{margin:0;background:#0b0612;border:2px solid var(--gl)}
+.sex .btn.on{border-color:#ffe9a0;color:#ffe9a0;box-shadow:0 0 14px #ffc23388}
 .chk{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0;color:var(--muted)}
 .chk input{width:auto;margin:0;padding:0}
-.banner{display:inline-block;padding:12px 22px;border-radius:30px;background:linear-gradient(90deg,#3b0f8f,#5b21b6);border:2px solid #a77bff;font-weight:800;margin:4px 0 8px;min-width:70%}
+.banner{display:inline-block;padding:11px 22px;border-radius:30px;background:#000a;border:2px solid var(--gl);font-weight:800;margin:4px 0 6px;min-width:70%;box-shadow:0 0 14px #ffc23344}
 #stage{position:relative;width:340px;height:340px;margin:0 auto}
-#table{position:absolute;left:50px;top:50px;width:240px;height:240px;border-radius:50%;
-  background:repeating-linear-gradient(100deg,#00000010 0 6px,#ffffff08 6px 12px),radial-gradient(circle at 45% 35%,#b97633,#6e3b15 75%);
-  border:6px solid #3d1e0a;box-shadow:0 10px 30px #000a,inset 0 0 30px #0007}
-#bottle{position:absolute;left:50%;top:50%;width:52px;height:156px;margin:-78px 0 0 -26px;transition:transform 4s cubic-bezier(.15,.7,.2,1);filter:drop-shadow(4px 6px 5px #0008)}
+#table{position:absolute;left:40px;top:40px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#4a4a58,#14141c 60%,#07070b);border:5px solid var(--gl);box-shadow:0 0 25px #ffc23366,0 12px 30px #000,inset 0 0 40px #000}
+#table::after{content:'';position:absolute;inset:34px;border-radius:50%;border:2px solid #ffc23355;box-shadow:inset 0 0 18px #ffc23355}
+#bottle{position:absolute;left:50%;top:50%;width:50px;height:150px;margin:-75px 0 0 -25px;transition:transform 4s cubic-bezier(.15,.7,.2,1);filter:drop-shadow(0 0 10px #ff7a1a88)}
 #bottle svg{width:100%;height:100%;display:block}
-.av{position:absolute;transform:translate(-50%,-50%);width:64px;transition:.3s}
-.av .c{width:46px;height:46px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;border:3px solid #fff;box-shadow:0 3px 8px #0008}
-.av span{display:block;font-size:.65rem;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px #000}
-.av.me .c{border-color:var(--o2)}
-.av.spin .c{box-shadow:0 0 0 3px var(--p1),0 0 14px var(--p1)}
+.av{position:absolute;transform:translate(-50%,-50%);width:70px;transition:.3s}
+.av .c{width:46px;height:46px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;border:3px solid #7a4cff;box-shadow:0 3px 8px #000a}
+.av span{display:inline-block;max-width:70px;margin-top:3px;padding:1px 8px;font-size:.68rem;background:#000b;border:1px solid var(--gl);border-radius:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av.me .c{border-color:#ffe9a0}
+.av.spin::before{content:'👑';position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:1.1rem}
 .av.win{transform:translate(-50%,-50%) scale(1.25);z-index:3}
-.av.win .c{box-shadow:0 0 0 4px var(--o2),0 0 20px var(--o2)}
+.av.win .c{box-shadow:0 0 0 4px #ffc233,0 0 22px #ffc233}
 .av.off{opacity:.4}
-#modal{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;z-index:9;padding:18px}
-#mbox{background:linear-gradient(#2d1160,#150a30);border:2px solid #8a3ffc;border-radius:26px;padding:20px;width:100%;max-width:380px;box-shadow:0 0 30px #8a3ffc88;max-height:88vh;overflow:auto}
+#modal{display:none;position:fixed;inset:0;background:#000d;align-items:center;justify-content:center;z-index:9;padding:18px}
+#mbox{background:linear-gradient(#1a1030,#0a0612);border:2px solid var(--gl);border-radius:26px;padding:20px;width:100%;max-width:380px;box-shadow:0 0 30px #ffc23355;max-height:88vh;overflow:auto}
 #mbody{font-size:1.1rem;line-height:1.5}
 #mbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-#mbtns button{flex:1 1 40%;padding:14px;border-radius:30px;border:0;font-weight:800;color:#fff;background:linear-gradient(90deg,var(--p1),#ff4f9a)}
-.pill{display:inline-block;padding:10px 20px;border-radius:24px;background:#0008;font-weight:800;margin-bottom:8px}
+#mbtns button{flex:1 1 40%;padding:14px;border-radius:30px;border:2px solid #fff6;font-weight:800;color:#2a1a00;background:var(--gold)}
+.k-choose #mbtns button{background:#0a0612;color:#fff;border-color:var(--gl)}
+.pill{display:inline-block;padding:10px 20px;border-radius:24px;background:#000a;border:2px solid var(--gl);font-weight:800;margin-bottom:8px}
 .who{color:var(--muted);font-size:.9rem;margin-bottom:12px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.opt{border:0;border-radius:22px;padding:16px 8px;color:#fff;cursor:pointer;text-align:center;box-shadow:inset 0 2px 0 #fff4}
-.opt.v{background:linear-gradient(#6d28ff,#4c1dd6)}
-.opt.g{background:linear-gradient(#ff3b57,#c8102e)}
+.opt{border:2px solid #fff5;border-radius:22px;padding:16px 8px;color:#fff;cursor:pointer;text-align:center;box-shadow:inset 0 2px 0 #fff4}
+.opt.v{background:linear-gradient(#8a3ffc,#3a0fa0)}
+.opt.g{background:linear-gradient(#ff4a4a,#a30c14)}
 .opt .q{display:block;font-size:2.6rem;line-height:1.1}
 .opt strong{display:block;font-size:1.3rem}
-.opt small{display:block;font-size:.8rem;opacity:.9;margin-top:4px}
-.ban{display:inline-flex;align-items:center;gap:10px;padding:8px 22px;border-radius:16px;font-size:1.6rem;margin-bottom:-14px;position:relative;z-index:2;font-family:'Pacifico',cursive}
-.ban .ico{font-size:1.8rem}
-.ban-v{background:linear-gradient(#7c3aed,#5b21b6)}
-.ban-g{background:linear-gradient(#ff5a1f,#c8102e)}
-.paper{background:#fff4e0;color:#3a1a05;border-radius:20px;padding:30px 16px 18px;font-size:1.25rem;font-style:italic;font-weight:700;box-shadow:inset 0 0 0 3px #ffb703}
-.paper .for{font-size:.8rem;font-style:normal;font-weight:600;margin-top:10px;color:#9a5b1a}
+.opt small{display:block;font-size:.8rem;opacity:.95;margin-top:4px}
+.ban{display:inline-flex;align-items:center;gap:8px;padding:10px 26px;border-radius:30px;font-size:1.8rem;margin-bottom:-18px;position:relative;z-index:2;font-family:'Pacifico',cursive;border:2px solid #fff6}
+.ban .ico{font-size:1.6rem}
+.ban-v{background:linear-gradient(#5a1fa8,#2a0a6a);box-shadow:0 0 18px #9a55ff}
+.ban-g{background:linear-gradient(#a8100f,#4a0505);box-shadow:0 0 18px #ff4a1f}
+.paper{background:linear-gradient(#fff,#ffeef6);color:#2a1030;border-radius:22px;padding:34px 16px 18px;font-size:1.25rem;font-style:italic;font-weight:800;border:3px solid}
+.paper.pv{border-color:#c28bff;box-shadow:0 0 22px #9a55ff88}
+.paper.pg{border-color:#ff6a6a;box-shadow:0 0 22px #ff4a1f88}
+.paper .orn{font-size:1.6rem;margin-top:6px}
+.paper .for{font-size:.8rem;font-style:normal;font-weight:600;margin-top:6px;color:#7a3a6a}
 .r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #fff2;text-align:left;font-size:.95rem}
-.mini{border:0;border-radius:12px;padding:6px 12px;background:var(--p1);font-weight:800;color:#fff}
+.mini{border:0;border-radius:12px;padding:6px 12px;background:var(--gold);font-weight:800;color:#2a1a00}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
-<linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#6d0016"/><stop offset=".35" stop-color="#ff3b57"/><stop offset=".6" stop-color="#c8102e"/><stop offset="1" stop-color="#4f000d"/></linearGradient>
-<linearGradient id="gc" x1="0" x2="1"><stop offset="0" stop-color="#9c0024"/><stop offset=".5" stop-color="#ff6b87"/><stop offset="1" stop-color="#7a001c"/></linearGradient>
+<linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#5c0a0a"/><stop offset=".35" stop-color="#ff5a2a"/><stop offset=".6" stop-color="#d4281e"/><stop offset="1" stop-color="#3d0606"/></linearGradient>
+<linearGradient id="gc" x1="0" x2="1"><stop offset="0" stop-color="#b8860b"/><stop offset=".5" stop-color="#ffe27a"/><stop offset="1" stop-color="#a47400"/></linearGradient>
 </defs>
 <symbol id="bt" viewBox="0 0 70 200">
 <path d="M26 12 L44 12 L44 22 Q44 30 43 40 L42 66 Q42 78 54 92 Q58 98 58 108 L58 188 Q58 196 50 196 L20 196 Q12 196 12 188 L12 108 Q12 98 16 92 Q28 78 28 66 L27 40 Q26 30 26 22 Z" fill="url(#gr)"/>
 <rect x="24" y="3" width="22" height="10" rx="3" fill="url(#gc)"/>
-<rect x="17" y="100" width="5" height="82" rx="2.5" fill="#fff" opacity=".3"/>
+<rect x="12" y="112" width="46" height="44" fill="#0b0b0b"/>
+<text x="35" y="141" font-size="20" text-anchor="middle">👑</text>
+<rect x="17" y="100" width="5" height="82" rx="2.5" fill="#fff" opacity=".25"/>
 <rect x="31" y="30" width="3" height="32" rx="1.5" fill="#fff" opacity=".3"/>
 </symbol>
 </svg>
 
 <div class="screen" id="splash">
-  <div style="height:290px;position:relative">
-    <div style="position:absolute;left:50%;top:10px;width:90px;height:260px;margin-left:-45px;transform:rotate(20deg);filter:drop-shadow(0 0 25px #ff2d87)">
-      <svg viewBox="0 0 70 200" style="width:100%;height:100%"><use href="#bt"/></svg>
-    </div>
-  </div>
+  <div class="crownic">👑</div>
   <div class="logo">Jeu de la<b>Bouteille</b></div>
-  <p class="tag">Tournez... Choisissez...<br>Révélez la vérité ou relevez le défi !</p>
-  <button class="btn pink" onclick="start()">▶ Commencer</button>
+  <p class="tag">Tournez... Découvrez...<br>Amusez-vous !</p>
+  <div class="hero"><div class="swirl"></div><div class="hb"><svg viewBox="0 0 70 200" style="width:100%;height:100%"><use href="#bt"/></svg></div></div>
+  <button class="btn gold" onclick="start()">▶ Commencer</button>
+  <div class="icons">
+    <button onclick="show('ranking')"><span>📊</span>Classement</button>
+    <button onclick="show('settings')"><span>⚙️</span>Paramètres</button>
+    <button onclick="shareGame()"><span>🔗</span>Partager</button>
+  </div>
 </div>
 
 <div class="screen" id="join">
   <div class="top"><button class="round" onclick="show('splash')">‹</button><span></span></div>
+  <div class="crownic">👑</div>
   <div class="logo">Jeu de la<b>Bouteille</b></div>
   <p class="tag">Choisis ton pseudo pour rejoindre la partie.</p>
   <input id="name" placeholder="Ton pseudo" maxlength="15">
@@ -111,32 +120,34 @@ input,select{width:100%;padding:14px;border-radius:16px;border:2px solid #8a3ffc
     <button class="btn" id="g_F" onclick="setGender('F')">👩 FEMME</button>
   </div>
   <label class="chk"><input type="checkbox" id="adult"> J'ai 18 ans ou plus</label>
-  <button class="btn pink" onclick="join()">REJOINDRE</button>
+  <button class="btn gold" onclick="join()">REJOINDRE</button>
 </div>
 
 <div class="screen" id="menu">
   <div class="top">
-    <button class="round" onclick="show('settings')">⚙️</button>
-    <span class="chip">👑 <span id="crown">0</span></span>
+    <span class="chip">👤 <span id="myname">Joueur</span></span>
+    <span class="chip">⭐ <span id="crown">0</span></span>
   </div>
+  <div class="crownic">👑</div>
   <div class="logo">Jeu de la<b>Bouteille</b></div>
-  <button class="menu m1" onclick="show('board')"><span class="mi">👥</span><span><b>Jouer</b><span class="s">Avec vos amis</span></span><span class="ch">›</span></button>
-  <button class="menu m2" onclick="show('settings')"><span class="mi">⚙️</span><span><b>Paramètres</b><span class="s">Personnalisez le jeu</span></span><span class="ch">›</span></button>
-  <button class="menu m3" onclick="show('ranking')"><span class="mi">📊</span><span><b>Classement</b><span class="s">Voyez les meilleurs</span></span><span class="ch">›</span></button>
-  <button class="menu m4" onclick="show('about')"><span class="mi">ℹ️</span><span><b>À propos</b><span class="s">En savoir plus</span></span><span class="ch">›</span></button>
+  <p class="tag">Tournez... Découvrez... Amusez-vous !</p>
+  <button class="btn gold" onclick="play()">▶ Jouer</button>
+  <button class="btn purple" onclick="show('ranking')">📊 Classement</button>
+  <button class="btn blue" onclick="show('settings')">⚙️ Paramètres</button>
+  <button class="btn red" onclick="quit()">🚪 Quitter</button>
 </div>
 
 <div class="screen" id="board">
   <div class="top">
     <button class="round" onclick="show('menu')">‹</button>
-    <span class="chip">👥 <span id="cnt">0</span></span>
+    <span class="chip">Joueurs 👥 <span id="cnt">0</span></span>
   </div>
   <div class="banner" id="banner">Tournez la bouteille !</div>
   <div id="stage">
     <div id="table"></div>
     <div id="bottle"><svg viewBox="0 0 70 200"><use href="#bt"/></svg></div>
   </div>
-  <button class="btn pink" id="spin" onclick="socket.emit('spin')" disabled>TOURNER</button>
+  <button class="btn gold" id="spin" onclick="socket.emit('spin')" disabled>🔄 Tourner la bouteille</button>
   <button class="btn dark" id="minebtn" onclick="showMine()">MES CARTES (0)</button>
 </div>
 
@@ -147,8 +158,9 @@ input,select{width:100%;padding:14px;border-radius:16px;border:2px solid #8a3ffc
   <p class="tag" style="margin:18px 0 4px">Ajouter une carte perso</p>
   <select id="ctype"><option value="truth">Vérité</option><option value="dare">Gage</option></select>
   <input id="ctext" placeholder="Ta question ou ton gage" maxlength="120">
-  <button class="btn violet" onclick="addCard()">AJOUTER</button>
+  <button class="btn purple" onclick="addCard()">AJOUTER</button>
   <button class="btn dark" onclick="showHistory()">📜 HISTORIQUE</button>
+  <button class="btn dark" onclick="show('about')">ℹ️ À PROPOS</button>
   <button class="btn dark" onclick="modify()">CHANGER DE PSEUDO</button>
 </div>
 
@@ -159,7 +171,7 @@ input,select{width:100%;padding:14px;border-radius:16px;border:2px solid #8a3ffc
 </div>
 
 <div class="screen" id="about">
-  <div class="top"><button class="round" onclick="show('menu')">‹</button><span class="chip">ℹ️ À propos</span></div>
+  <div class="top"><button class="round" onclick="show('settings')">‹</button><span class="chip">ℹ️ À propos</span></div>
   <p class="tag">Jeu de la bouteille en ligne, réservé aux adultes (18 ans et plus).<br><br>Celui qui tourne la bouteille lit la carte. Le joueur désigné choisit Vérité ou Gage.<br><br>Chacun peut toujours passer une carte.</p>
 </div>
 
@@ -386,6 +398,40 @@ function renderRanking(){
     '<div class="r"><span>' + (i === 0 && p.score > 0 ? '👑 ' : (i + 1) + '. ') + esc(p.name) + '</span><b>' + p.score + '</b></div>').join('');
   $('rklist').innerHTML = rows || '<p class="tag">Aucun joueur pour le moment.</p>';
 }
+</script>
+<script>
+function setMyName(){ $('myname').textContent = name || 'Joueur Invité'; }
+setMyName();
+socket.on('joined', setMyName);
+function play(){ if(myPid) show('board'); else show('join'); }
+function quit(){ if(confirm('Quitter la partie ?')) modify(); }
+function shareGame(){
+  const u = location.origin;
+  if(navigator.share){ navigator.share({title:'Jeu de la Bouteille', text:'Rejoins-moi pour une partie !', url:u}).catch(()=>{}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(u); alert('Lien copié !'); }
+  else { prompt('Copie ce lien :', u); }
+}
+function refreshSpin(){
+  const can = !S.paused && onlineN() >= 2 && S.phase === 'idle' && S.spinnerPid === myPid;
+  $('spin').disabled = !can;
+  $('spin').textContent = S.phase === 'spinning' ? '↻ La bouteille tourne...' : '🔄 Tourner la bouteille';
+}
+function openChoose(){
+  const sp = P(S.spinnerPid);
+  openModal('<div class="pill">Choisissez une option</div>' +
+    '<div class="who">' + (sp ? esc(sp.name) : 'Le joueur') + ' va te lire la carte</div>' +
+    '<div class="opts">' +
+    '<button class="opt v" onclick="socket.emit(\'pick\',\'truth\')"><b class="q">♥</b><strong>Vérité</strong><small>Répondez à une question osée !</small></button>' +
+    '<button class="opt g" onclick="socket.emit(\'pick\',\'dare\')"><b class="q">💋</b><strong>Gage</strong><small>Relevez un défi excitant !</small></button>' +
+    '</div>', [['✕ Annuler', () => socket.emit('passPick')]], 'choose');
+}
+function cardHtml(ch){
+  const dare = ch.type === 'dare';
+  return '<div class="ban ' + (dare ? 'ban-g' : 'ban-v') + '"><span class="ico">' + (dare ? '😈' : '?') + '</span>' + (dare ? 'Gage !' : 'Vérité !') + '</div>' +
+    '<div class="paper ' + (dare ? 'pg' : 'pv') + '">' + esc(ch.text) + '<div class="orn">' + (dare ? '💋' : '💜') + '</div><div class="for">pour ' + esc(ch.forName) + '</div></div>';
+}
+const _openModal = openModal;
+openModal = function(html, btns, kind){ _openModal(html, btns, kind); $('mbox').className = 'k-' + (kind || ''); };
 </script>
 </body>
 </html>
