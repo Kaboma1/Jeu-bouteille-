@@ -282,8 +282,8 @@ function draw(){
     const d = document.createElement('div');
     d.className = 'av' + (p.pid === myPid ? ' me' : '') + (p.pid === S.spinnerPid ? ' spin' : '')
       + (!p.online ? ' off' : '') + (S.phase === 'choosing' && p.pid === S.targetPid ? ' win' : '');
-    d.style.left = (170 + 140 * Math.sin(a)) + 'px';
-    d.style.top = (170 - 140 * Math.cos(a)) + 'px';
+    d.style.left = (170 + 145 * Math.sin(a)) + 'px';
+    d.style.top = (150 - 95 * Math.cos(a)) + 'px';
     d.innerHTML = '<div class="c" style="background:' + colorOf(p.name) + '">' + esc(([...p.name][0] || '?').toUpperCase()) + '</div><span>' + esc(p.name) + '</span>';
     $('stage').appendChild(d);
   });
@@ -309,7 +309,7 @@ function openChoose(){
 
 socket.on('state', s => {
   S = s;
-  $('bottle').style.transform = 'rotate(' + S.rot + 'deg)';
+  $('bottle').style.transform = 'rotate(' + (typeof ER==='function'?ER(S.rot):S.rot) + 'deg)';
   $('cnt').textContent = S.players.length;
   const me = P(myPid);
   $('crown').textContent = me ? me.score : 0;
@@ -605,5 +605,15 @@ document.head.appendChild(s)});
 i.src="img/join.png";
 })();
 </script>
-<style>#join #g_M.sel,#join #g_F.sel{box-shadow:0 0 0 .8cqw #fff,0 0 5cqw 1.5cqw #ffd54a!important;background:rgba(255,255,255,.14)!important}</style></body>
+<style>#join #g_M.sel,#join #g_F.sel{box-shadow:0 0 0 .8cqw #fff,0 0 5cqw 1.5cqw #ffd54a!important;background:rgba(255,255,255,.14)!important}</style><style id="tabfx">
+#stage{height:300px!important}
+#table{left:15px!important;top:105px!important;width:310px!important;height:132px!important;border:0!important;border-radius:0!important;background:url(img/table.png) center/100% 100% no-repeat!important;box-shadow:none!important}
+#table::after{display:none!important}
+#bottle{left:170px!important;top:150px!important;width:64px!important;height:87px!important;margin:-43px 0 0 -32px!important;background:url(img/bouteille.png) center/contain no-repeat;filter:drop-shadow(0 6px 8px #000a)!important}
+#bottle svg{display:none}
+</style>
+<script>
+function ER(r){var a=((r%360)+360)%360,t=a*Math.PI/180,th=Math.atan2(145*Math.sin(t),95*Math.cos(t))*180/Math.PI,c=th-a;c=((c+540)%360)-180;return r+c}
+</script>
+</body>
 </html>
