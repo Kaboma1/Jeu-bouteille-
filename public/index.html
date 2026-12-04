@@ -614,5 +614,33 @@ i.src="img/join.png";
 <style id="fondfx">
 html,body{background:#000 url(img/fond.jpg) center/cover no-repeat fixed!important}
 </style>
+<style id="chronofx">
+#chrono{position:absolute;right:-6px;top:-18px;width:80px;height:90px;z-index:6;pointer-events:none}
+#chrono .ck{position:absolute;left:50%;top:0;width:16px;height:12px;margin-left:-8px;border-radius:4px 4px 0 0;background:linear-gradient(#ffe27a,#b8770b);box-shadow:0 0 6px #ffb300aa}
+#chrono .cr{position:absolute;left:0;bottom:0;width:80px;height:80px;border-radius:50%;background:conic-gradient(#ffe27a,#b8770b,#ffd65a,#8a5a05,#ffe27a);box-shadow:0 0 14px #ffb30099,0 5px 10px #000a}
+#chrono .cf{position:absolute;inset:7px;border-radius:50%;background:#050505;box-shadow:inset 0 0 8px #000}
+#chrono .ca{position:absolute;inset:3px;border-radius:50%;background:conic-gradient(#ffd23a var(--p,100%),#0000 0);-webkit-mask:radial-gradient(circle,#0000 61%,#000 63%);mask:radial-gradient(circle,#0000 61%,#000 63%)}
+#chd{position:absolute;left:0;right:0;top:50%;transform:translateY(-42%);text-align:center;font:700 17px/1 "Courier New",monospace;color:#ffc61a;text-shadow:0 0 8px #ffa500}
+#chd::before{content:"\23F1";display:block;font-size:11px;margin-bottom:3px;opacity:.9}
+#chrono.low #chd{color:#ff4b3a;text-shadow:0 0 9px #f00}
+</style>
+<script>
+(function(){
+var st=document.getElementById("stage");if(!st)return;
+var c=document.createElement("div");c.id="chrono";
+c.innerHTML='<div class="ck"></div><div class="cr"><div class="ca" id="chA"></div><div class="cf"><div id="chd">00:30</div></div></div>';
+st.appendChild(c);
+var T=30,key="",t0=Date.now();
+setInterval(function(){
+var k=(typeof S!=="undefined"&&S)?[S.spinnerPid,S.phase,S.targetPid].join("|"):"";
+if(k!==key){key=k;t0=Date.now()}
+if(typeof S!=="undefined"&&S&&S.paused)t0+=250;
+var s=Math.max(0,T-Math.floor((Date.now()-t0)/1000));
+document.getElementById("chd").textContent="00:"+(s<10?"0":"")+s;
+document.getElementById("chA").style.setProperty("--p",(s/T*100)+"%");
+c.classList.toggle("low",s<=5);
+},250);
+})();
+</script>
 </body>
 </html>
