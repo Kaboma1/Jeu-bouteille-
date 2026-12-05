@@ -79,7 +79,7 @@ input,select{width:100%;padding:14px;border-radius:16px;border:2px solid var(--g
 .r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #fff2;text-align:left;font-size:.95rem}
 .mini{border:0;border-radius:12px;padding:6px 12px;background:var(--gold);font-weight:800;color:#2a1a00}
 </style>
-</head>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a0510"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
@@ -646,5 +646,5 @@ c.classList.toggle("low",s<=5&&s<T);
 })();
 </script>
 
-<style id="noflash">#splash>*,#menu>*{visibility:hidden}#splash>.ibox,#splash>.bgb,#menu>.ibox,#menu>.bgb{visibility:visible}</style><script>setTimeout(function(){var e=document.getElementById("noflash");if(e)e.remove()},4000)</script></body>
+<style id="noflash">#splash>*,#menu>*{visibility:hidden}#splash>.ibox,#splash>.bgb,#menu>.ibox,#menu>.bgb{visibility:visible}</style><script>setTimeout(function(){var e=document.getElementById("noflash");if(e)e.remove()},4000)</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body>
 </html>
