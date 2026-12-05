@@ -269,6 +269,7 @@ function subText(){
   if(S.paused) return '⏸ Partie en pause';
   const sp = P(S.spinnerPid), tg = P(S.targetPid);
   if(S.phase === 'spinning') return 'La bouteille tourne...';
+  if(S.phase === 'reading'){ const o = P(S.spinnerPid); return o ? (o.pid === myPid ? 'Affiche ta carte et lis-la !' : o.name + ' lit la carte...') : ''; }
   if(S.phase === 'choosing') return tg ? (tg.pid === myPid ? 'À toi de choisir !' : tg.name + ' choisit...') : '';
   if(onlineN() < 2) return 'Attends au moins 2 joueurs';
   if(!sp) return 'Tournez la bouteille !';
@@ -414,7 +415,7 @@ function shareGame(){
 function refreshSpin(){
   const can = !S.paused && onlineN() >= 2 && S.phase === 'idle' && S.spinnerPid === myPid;
   $('spin').disabled = !can;
-  $('spin').textContent = S.phase === 'spinning' ? '↻ La bouteille tourne...' : '🔄 Tourner la bouteille';
+  $('spin').textContent = S.phase === 'spinning' ? '↻ La bouteille tourne...' : S.phase === 'reading' ? '⏳ Lecture en cours...' : '🔄 Tourner la bouteille';
 }
 function openChoose(){
   const sp = P(S.spinnerPid);
@@ -630,17 +631,20 @@ var st=document.getElementById("stage");if(!st)return;
 var c=document.createElement("div");c.id="chrono";
 c.innerHTML='<div class="ck"></div><div class="cr"><div class="ca" id="chA"></div><div class="cf"><div id="chd">00:30</div></div></div>';
 st.appendChild(c);
-var T=30,key="",t0=Date.now();
+var T=30,off=0,last=0;
+var sc=showChallenge;
+showChallenge=function(cid){socket.emit("reveal",cid);return sc(cid)};
 setInterval(function(){
-var k=(typeof S!=="undefined"&&S)?[S.spinnerPid,S.phase,S.targetPid].join("|"):"";
-if(k!==key){key=k;t0=Date.now()}
-if(typeof S!=="undefined"&&S&&S.paused)t0+=250;
-var s=Math.max(0,T-Math.floor((Date.now()-t0)/1000));
+if(typeof S==="undefined"||!S)return;
+if(S.now&&S.now!==last){last=S.now;off=S.now-Date.now()}
+var s=T;
+if(S.phase==="reading"&&S.timerEnd)s=Math.max(0,Math.ceil((S.timerEnd-(Date.now()+off))/1000));
 document.getElementById("chd").textContent="00:"+(s<10?"0":"")+s;
 document.getElementById("chA").style.setProperty("--p",(s/T*100)+"%");
-c.classList.toggle("low",s<=5);
+c.classList.toggle("low",s<=5&&s<T);
 },250);
 })();
 </script>
-</body>
+
+<style id="noflash">#splash>*,#menu>*{visibility:hidden}#splash>.ibox,#splash>.bgb,#menu>.ibox,#menu>.bgb{visibility:visible}</style><script>setTimeout(function(){var e=document.getElementById("noflash");if(e)e.remove()},4000)</script></body>
 </html>

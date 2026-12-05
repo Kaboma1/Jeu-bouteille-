@@ -62,7 +62,8 @@ let spinnerPid = null;
 let targetPid = null;
 let lastTargetPid = null;
 let turnSpinnerPid = null;
-let phase = 'idle'; // idle | spinning | choosing
+let phase = 'idle'; // idle | spinning | choosing | reading
+let timerEnd = 0, curCid = null, timerH = null, safeH = null;
 let paused = false;
 let level = 'all';
 let rot = 0;
@@ -77,7 +78,7 @@ const onlinePlayers = () => players.filter(p => p.online);
 function publicState() {
   return {
     players: players.map(p => ({ pid: p.pid, name: p.name, score: p.score, online: p.online })),
-    spinnerPid, targetPid, phase, paused, level, rot,
+    spinnerPid, targetPid, phase, paused, level, rot, timerEnd, now: Date.now(),
     history: history.slice(-30)
   };
 }
@@ -100,6 +101,13 @@ function advanceSpinner() {
     if (p.online) { spinnerPid = p.pid; return; }
   }
   spinnerPid = null;
+}
+function endTurn() {
+  clearTimeout(timerH); clearTimeout(safeH);
+  if (phase !== 'reading') return;
+  phase = 'idle'; timerEnd = 0; curCid = null;
+  advanceSpinner();
+  broadcast();
 }
 const ROM = require('./romantic.js');
 const CARDS = require('./cartes.js');
@@ -141,6 +149,7 @@ io.on('connection', (socket) => {
     players = players.filter(x => x !== p);
     socket.data.token = null;
     if (targetPid === p.pid) { phase = 'idle'; targetPid = null; }
+    if (phase === 'reading' && turnSpinnerPid === p.pid) { phase = 'idle'; timerEnd = 0; clearTimeout(timerH); clearTimeout(safeH); }
     if (spinnerPid === p.pid) spinnerPid = null;
     ensureSpinner();
     broadcast();
@@ -186,8 +195,9 @@ io.on('connection', (socket) => {
     if (type !== 'truth' && type !== 'dare') return;
     const owner = byPid(turnSpinnerPid);
     const c = drawCard(type, p.gender);
-    phase = 'idle';
+    phase = owner ? 'reading' : 'idle';
     targetPid = null;
+    timerEnd = 0;
     if (!owner) {
       history.push({ cid: 'p' + (++seq), name: p.name, forName: p.name, type: 'none', level: '', status: 'passed' });
     } else {
@@ -196,9 +206,10 @@ io.on('connection', (socket) => {
       history.push({ cid: ch.cid, name: owner.name, forName: p.name, type, level: c.level, status: 'pending' });
       sendChallenges(owner);
       if (owner.sid) io.to(owner.sid).emit('newChallenge', ch.cid);
+      curCid = ch.cid; clearTimeout(safeH); safeH = setTimeout(endTurn, 120000);
     }
     if (history.length > 100) history.shift();
-    advanceSpinner();
+    if (!owner) advanceSpinner();
     broadcast();
   });
 
@@ -209,6 +220,15 @@ io.on('connection', (socket) => {
     phase = 'idle';
     targetPid = null;
     advanceSpinner();
+    broadcast();
+  });
+
+  socket.on('reveal', (cid) => {
+    const p = me();
+    if (!p || phase !== 'reading' || timerEnd || p.pid !== turnSpinnerPid || cid !== curCid) return;
+    clearTimeout(safeH);
+    timerEnd = Date.now() + 30000;
+    timerH = setTimeout(endTurn, 30000);
     broadcast();
   });
 
@@ -250,6 +270,8 @@ io.on('connection', (socket) => {
     p.sid = null;
     if (phase === 'choosing' && targetPid === p.pid) {
       phase = 'idle'; targetPid = null; advanceSpinner();
+    } else if (phase === 'reading' && turnSpinnerPid === p.pid) {
+      endTurn();
     } else if (phase === 'idle' && spinnerPid === p.pid) {
       advanceSpinner();
     }
