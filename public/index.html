@@ -629,9 +629,9 @@ html,body{background:#000 url(img/fond.jpg) center/cover no-repeat fixed!importa
 (function(){
 var st=document.getElementById("stage");if(!st)return;
 var c=document.createElement("div");c.id="chrono";
-c.innerHTML='<div class="ck"></div><div class="cr"><div class="ca" id="chA"></div><div class="cf"><div id="chd">00:30</div></div></div>';
+c.innerHTML='<div class="ck"></div><div class="cr"><div class="ca" id="chA"></div><div class="cf"><div id="chd">00:10</div></div></div>';
 st.appendChild(c);
-var T=30,off=0,last=0;
+var T=10,off=0,last=0;
 var sc=showChallenge;
 showChallenge=function(cid){socket.emit("reveal",cid);return sc(cid)};
 setInterval(function(){
@@ -641,7 +641,7 @@ var s=T;
 if(S.phase==="reading"&&S.timerEnd)s=Math.max(0,Math.ceil((S.timerEnd-(Date.now()+off))/1000));
 document.getElementById("chd").textContent="00:"+(s<10?"0":"")+s;
 document.getElementById("chA").style.setProperty("--p",(s/T*100)+"%");
-c.classList.toggle("low",s<=5&&s<T);
+c.classList.toggle("low",s<=3&&s<T);
 },250);
 })();
 </script>

@@ -228,8 +228,8 @@ io.on('connection', (socket) => {
     const p = me();
     if (!p || phase !== 'reading' || timerEnd || p.pid !== turnSpinnerPid || cid !== curCid) return;
     clearTimeout(safeH);
-    timerEnd = Date.now() + 30000;
-    timerH = setTimeout(endTurn, 30000);
+    timerEnd = Date.now() + 10000;
+    timerH = setTimeout(endTurn, 10000);
     broadcast();
   });
 
