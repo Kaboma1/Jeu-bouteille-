@@ -111,9 +111,10 @@ function endTurn() {
 }
 const ROM = require('./romantic.js');
 const CARDS = require('./cartes.js');
+const customBy = {};
 function drawCard(type, gender) {
   const pool = CARDS[type].filter(c => c.a === 'all' || c.a === gender).map(c => ({ text: c.t, level: 'all' }));
-  custom[type].forEach(t => pool.push({ text: t, level: 'custom' }));
+  custom[type].forEach(t => { if (type === 'truth' && customBy[t] && customBy[t] === gender) return; pool.push({ text: t, level: 'custom' }); });
   return pool.length ? rand(pool) : { text: 'Aucune carte disponible.', level: 'custom' };
 }
 
@@ -261,6 +262,7 @@ io.on('connection', (socket) => {
     text = String(text || '').trim().slice(0, 120);
     if (!text || custom[type].length >= 50) return;
     custom[type].push(text);
+    if (type === 'truth') customBy[text] = me().gender;
   });
 
   socket.on('disconnect', () => {
